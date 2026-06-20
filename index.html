@@ -1,0 +1,1677 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Hermes AI">
+<meta name="theme-color" content="#6C5CE7">
+<link rel="manifest" href="manifest.json">
+<title>Hermes AI Credit System</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --p:#6C5CE7;--pd:#5A4BD1;--pl:#A29BFE;
+  --a:#00CEC9;--ad:#00B5B0;
+  --ok:#00B894;--warn:#FDCB6E;--err:#E17055;--erd:#D63031;
+  --bg:#0F0F1A;--bgc:#1A1A2E;--bgc2:#16213E;--bgi:#0A0A15;
+  --tx:#EAEAEA;--tx2:#8892B0;--bdr:#2D2D44;
+  --sh:0 4px 20px rgba(0,0,0,.3);--r:12px;--rs:8px;
+  --hh:56px;--bnh:64px;--sb:env(safe-area-inset-bottom,0px);
+}
+html,body{height:100%;overflow:hidden}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--tx);display:flex;flex-direction:column}
+
+/* HEADER */
+.hdr{background:linear-gradient(135deg,var(--bgc),var(--bgc2));border-bottom:1px solid var(--bdr);padding:0 16px;height:var(--hh);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;z-index:100;padding-top:env(safe-area-inset-top,0)}
+.hl{display:flex;align-items:center;gap:10px}
+.logo{width:36px;height:36px;background:linear-gradient(135deg,var(--p),var(--a));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;color:#fff;flex-shrink:0}
+.htitle{font-size:15px;font-weight:700;background:linear-gradient(135deg,var(--pl),var(--a));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hsub{font-size:10px;color:var(--tx2)}
+.hr{display:flex;align-items:center;gap:6px}
+.htime{font-size:11px;color:var(--tx2);display:none}
+.ibtn{width:34px;height:34px;background:transparent;border:1px solid var(--bdr);border-radius:8px;color:var(--tx2);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:15px;flex-shrink:0}
+.ibtn:active{background:rgba(108,92,231,.2);border-color:var(--p);color:var(--pl)}
+
+/* BANNERS — FIX: all banners use display:none by default, JS uses style.display='flex' */
+#instBanner,#apiBanner{display:none;padding:9px 14px;flex-shrink:0;align-items:center;gap:10px}
+#instBanner{background:linear-gradient(135deg,var(--p),var(--ad))}
+#instBanner p{flex:1;font-size:12px;font-weight:600;color:#fff}
+#apiBanner{background:linear-gradient(135deg,#2d1b69,#1a3a4a);border-bottom:1px solid var(--bdr)}
+#apiBanner p{flex:1;font-size:12px;color:var(--tx2)}
+.btnInst{padding:5px 13px;background:rgba(255,255,255,.25);border:1px solid rgba(255,255,255,.4);border-radius:20px;color:#fff;font-size:12px;font-weight:700;cursor:pointer}
+.btnInstX{background:none;border:none;color:rgba(255,255,255,.7);font-size:20px;cursor:pointer;line-height:1;padding:0 2px;flex-shrink:0}
+.btnApi{padding:5px 12px;background:var(--p);border:none;border-radius:20px;color:#fff;font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0}
+.btnApiX{background:none;border:none;color:var(--tx2);font-size:18px;cursor:pointer;flex-shrink:0}
+
+/* DESKTOP TABS */
+.ntabs{display:flex;background:var(--bgc);border-bottom:1px solid var(--bdr);overflow-x:auto;flex-shrink:0;scrollbar-width:none}
+.ntabs::-webkit-scrollbar{display:none}
+.ntab{padding:11px 16px;font-size:13px;font-weight:600;color:var(--tx2);cursor:pointer;border-bottom:3px solid transparent;transition:all .2s;white-space:nowrap;display:flex;align-items:center;gap:5px}
+.ntab.active{color:var(--a);border-bottom-color:var(--a);background:rgba(0,206,201,.05)}
+
+/* BOTTOM NAV — FIX: start as display:none, media query overrides */
+.bnav{display:none;position:fixed;bottom:0;left:0;right:0;z-index:200;background:var(--bgc);border-top:1px solid var(--bdr);padding-bottom:var(--sb);box-shadow:0 -4px 20px rgba(0,0,0,.4)}
+.bnav-inner{display:grid;grid-template-columns:repeat(7,1fr);height:var(--bnh)}
+.bni{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;padding:8px 2px}
+.bni-icon{font-size:20px;transition:transform .2s}
+.bni-lbl{font-size:9px;font-weight:600;color:var(--tx2);line-height:1}
+.bni.active .bni-icon{transform:translateY(-2px)}
+.bni.active .bni-lbl{color:var(--a)}
+
+/* FAB chatbot mobile — FIX: start as display:none, media query overrides */
+.bfab{display:none;position:fixed;right:14px;z-index:201;width:50px;height:50px;background:linear-gradient(135deg,var(--p),var(--a));border:none;border-radius:50%;color:#fff;font-size:22px;cursor:pointer;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(108,92,231,.5)}
+.bfab:active{transform:scale(.92)}
+
+/* PAGE WRAP */
+.pw{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+.mc{max-width:1200px;margin:0 auto;padding:16px}
+
+/* TAB CONTENT */
+.tc{display:none}.tc.active{display:block;animation:fadeIn .22s}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* CARDS */
+.card{background:var(--bgc);border:1px solid var(--bdr);border-radius:var(--r);padding:15px;margin-bottom:13px;box-shadow:var(--sh)}
+.ch{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px;padding-bottom:11px;border-bottom:1px solid var(--bdr)}
+.ct{font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px}
+.cti{width:30px;height:30px;background:linear-gradient(135deg,var(--p),var(--a));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px}
+
+/* STATS */
+.sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:11px;margin-bottom:15px}
+.sc{background:var(--bgc);border:1px solid var(--bdr);border-radius:var(--r);padding:13px;position:relative;overflow:hidden}
+.sc::after{content:'';position:absolute;top:-20px;right:-20px;width:70px;height:70px;border-radius:50%;opacity:.08}
+.sc.pur::after{background:var(--p)}.sc.grn::after{background:var(--ok)}.sc.cyn::after{background:var(--a)}.sc.org::after{background:var(--warn)}.sc.red::after{background:var(--err)}
+.slbl{font-size:10px;color:var(--tx2);text-transform:uppercase;margin-bottom:3px;font-weight:600}
+.sval{font-size:22px;font-weight:800}
+.sc.pur .sval{color:var(--pl)}.sc.grn .sval{color:var(--ok)}.sc.cyn .sval{color:var(--a)}.sc.org .sval{color:var(--warn)}.sc.red .sval{color:var(--err)}
+.ssub{font-size:10px;margin-top:2px;color:var(--tx2)}
+
+/* BUTTONS */
+.btn{padding:9px 15px;border:none;border-radius:var(--rs);font-size:13px;font-weight:600;cursor:pointer;transition:transform .15s;display:inline-flex;align-items:center;gap:5px;user-select:none}
+.btn:active{transform:scale(.96)}
+.btn-p{background:var(--p);color:#fff}
+.btn-a{background:var(--a);color:#fff}
+.btn-ok{background:var(--ok);color:#fff}
+.btn-err{background:var(--err);color:#fff}
+.btn-o{background:transparent;border:1px solid var(--bdr);color:var(--tx)}
+.btn-wa{background:#25D366;color:#fff}
+.btn-sm{padding:5px 10px;font-size:11px}
+.btn-blk{width:100%;justify-content:center}
+
+/* FORMS */
+.fg{margin-bottom:13px}
+.fl{display:block;font-size:11px;font-weight:600;color:var(--tx2);margin-bottom:4px}
+.fi,.fs,.fta{width:100%;padding:10px 12px;background:var(--bgi);border:1.5px solid var(--bdr);border-radius:var(--rs);color:var(--tx);font-size:14px;-webkit-appearance:none;font-family:inherit}
+.fi:focus,.fs:focus,.fta:focus{outline:none;border-color:var(--p)}
+.fta{resize:vertical;min-height:70px}
+.fr2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fr3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+
+/* TABLES */
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:12px;min-width:480px}
+thead th{background:var(--bgi);padding:9px 11px;text-align:left;font-weight:700;font-size:11px;color:var(--tx2);text-transform:uppercase;border-bottom:2px solid var(--bdr);white-space:nowrap}
+tbody td{padding:9px 11px;border-bottom:1px solid rgba(45,45,68,.4);vertical-align:middle}
+tbody tr:hover{background:rgba(108,92,231,.04)}
+
+/* STATUS */
+.sts{padding:3px 8px;border-radius:20px;font-size:11px;font-weight:700;display:inline-block;white-space:nowrap}
+.sts-lunas{background:rgba(0,184,148,.15);color:var(--ok)}
+.sts-aktif{background:rgba(225,112,85,.15);color:var(--err)}
+.sts-tempo{background:rgba(253,203,110,.2);color:var(--warn)}
+
+/* MODAL — FIX: use visibility pattern, not display:none on open class */
+.mo{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.78);z-index:500;display:none;align-items:flex-end;justify-content:center;backdrop-filter:blur(4px)}
+.mo.open{display:flex}
+.md{background:var(--bgc);border:1px solid var(--bdr);border-radius:20px 20px 0 0;width:100%;max-width:640px;max-height:90vh;overflow-y:auto;animation:slideUp .28s cubic-bezier(.34,1.56,.64,1);-webkit-overflow-scrolling:touch}
+@keyframes slideUp{from{opacity:0;transform:translateY(80px)}to{opacity:1;transform:translateY(0)}}
+.mhandle{width:40px;height:4px;background:var(--bdr);border-radius:2px;margin:10px auto 0}
+.mhdr{padding:14px 18px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--bgc);z-index:2}
+.mhdr h3{font-size:16px;font-weight:700}
+.mclose{background:none;border:none;color:var(--tx2);font-size:22px;cursor:pointer;line-height:1}
+.mbdy{padding:15px 18px}
+.mftr{padding:12px 18px;border-top:1px solid var(--bdr);display:flex;justify-content:flex-end;gap:8px;position:sticky;bottom:0;background:var(--bgc);z-index:2;padding-bottom:calc(12px + var(--sb))}
+
+/* STRUK */
+.struk-bg{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.88);z-index:600;display:none;align-items:center;justify-content:center;padding:16px}
+.struk-bg.open{display:flex}
+.struk{background:#fff;color:#111;border-radius:12px;max-width:360px;width:100%;font-family:'Courier New',monospace;font-size:12px;overflow:hidden;max-height:90vh;overflow-y:auto}
+.sk-hdr{background:linear-gradient(135deg,var(--p),var(--a));color:#fff;padding:16px;text-align:center}
+.sk-hdr h3{font-size:16px;font-weight:900;letter-spacing:1px}
+.sk-hdr p{font-size:10px;opacity:.85;margin-top:2px}
+.sk-bdy{padding:14px 16px}
+.sk-sep{border:none;border-top:2px dashed #ccc;margin:10px 0}
+.sk-row{display:flex;justify-content:space-between;padding:2px 0;font-size:12px}
+.sk-row.b{font-weight:700;font-size:13px}
+.sk-row.total{font-weight:900;font-size:15px;color:var(--p);border-top:2px solid #333;padding-top:6px;margin-top:4px}
+.sk-foot{text-align:center;padding:10px 16px 14px;font-size:11px;color:#555;white-space:pre-line}
+.sk-acts{display:flex;gap:8px;padding:10px 16px;border-top:1px solid #eee;background:#f9f9f9}
+
+/* CHATBOT WINDOW — FIX: starts with display:none, JS uses classList.toggle */
+.cwin{position:fixed;z-index:400;display:none;flex-direction:column;background:var(--bgc);border:1px solid var(--bdr);box-shadow:0 10px 40px rgba(0,0,0,.6)}
+.cwin.open{display:flex;animation:cbIn .25s}
+@keyframes cbIn{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
+.c-hdr{background:linear-gradient(135deg,var(--p),var(--ad));padding:11px 14px;display:flex;align-items:center;gap:10px;flex-shrink:0}
+.c-av{width:34px;height:34px;background:rgba(255,255,255,.2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.c-info{flex:1}
+.c-name{font-weight:700;font-size:13px}
+.c-stat{font-size:10px;color:rgba(255,255,255,.75);display:flex;align-items:center;gap:4px}
+.dot-on{width:6px;height:6px;background:#00ff88;border-radius:50%;display:inline-block}
+.c-close{background:none;border:none;color:rgba(255,255,255,.7);font-size:20px;cursor:pointer;line-height:1}
+.c-msgs{flex:1;overflow-y:auto;padding:11px;display:flex;flex-direction:column;gap:8px;-webkit-overflow-scrolling:touch}
+.cmsg{max-width:86%;padding:9px 12px;border-radius:14px;font-size:12px;line-height:1.55;animation:mIn .18s}
+@keyframes mIn{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
+.cmsg.bot{background:var(--bgi);border:1px solid var(--bdr);align-self:flex-start;border-bottom-left-radius:4px}
+.cmsg.user{background:var(--p);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.cmsg-t{font-size:9px;color:var(--tx2);margin-top:3px}
+.cmsg.user .cmsg-t{color:rgba(255,255,255,.6)}
+.qr-btn{padding:4px 10px;background:rgba(108,92,231,.1);border:1px solid var(--p);border-radius:16px;font-size:11px;color:var(--pl);cursor:pointer}
+.qr-btn:active{background:var(--p);color:#fff}
+.c-inp-row{padding:9px 11px;border-top:1px solid var(--bdr);display:flex;gap:7px;flex-shrink:0}
+.c-inp{flex:1;padding:8px 13px;background:var(--bgi);border:1.5px solid var(--bdr);border-radius:24px;color:var(--tx);font-size:13px;font-family:inherit}
+.c-inp:focus{outline:none;border-color:var(--p)}
+.c-send{width:36px;height:36px;background:var(--p);border:none;border-radius:50%;color:#fff;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.tydots{display:flex;gap:3px;padding:6px}
+.tyd{width:6px;height:6px;background:var(--tx2);border-radius:50%;animation:ty 1.4s infinite}
+.tyd:nth-child(2){animation-delay:.2s}.tyd:nth-child(3){animation-delay:.4s}
+@keyframes ty{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
+
+/* DESKTOP CHATBOT TOGGLE BUTTON — FIX: display:none default, shown only on desktop via media query */
+.ctog{display:none;position:fixed;bottom:24px;right:24px;z-index:399;width:54px;height:54px;background:linear-gradient(135deg,var(--p),var(--a));border:none;border-radius:50%;color:#fff;font-size:24px;cursor:pointer;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(108,92,231,.5)}
+.ctog:hover{transform:scale(1.08)}
+
+/* TOAST */
+.toast-c{position:fixed;top:calc(var(--hh) + 8px);right:14px;z-index:9999;display:flex;flex-direction:column;gap:5px;pointer-events:none}
+.toast{padding:10px 15px;border-radius:10px;font-size:13px;font-weight:600;color:#fff;animation:tIn .25s;box-shadow:var(--sh);max-width:290px}
+.t-ok{background:var(--ok)}.t-err{background:var(--err)}.t-info{background:var(--p)}.t-warn{background:var(--warn);color:#000}
+@keyframes tIn{from{opacity:0;transform:translateX(50px)}to{opacity:1;transform:translateX(0)}}
+
+/* EMPTY STATE */
+.es{text-align:center;padding:50px 20px;color:var(--tx2)}
+.es-i{font-size:40px;margin-bottom:10px;opacity:.4}
+
+/* PRODUCT GRID */
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:13px}
+.pc{background:var(--bgc);border:1px solid var(--bdr);border-radius:var(--r);padding:13px;cursor:pointer;position:relative;overflow:hidden;transition:border-color .2s}
+.pc:active{border-color:var(--p);transform:scale(.98)}
+.pbdg{position:absolute;top:10px;right:10px;padding:2px 7px;border-radius:5px;font-size:10px;font-weight:700}
+.pb-samsung{background:#1428A0;color:#fff}.pb-xiaomi{background:#FF6900;color:#fff}.pb-realme{background:#FFC915;color:#000}.pb-infinix{background:linear-gradient(135deg,#FF6B35,#F7C948);color:#000}.pb-motorola{background:#000;color:#fff}.pb-ai{background:linear-gradient(135deg,var(--p),var(--a));color:#fff}
+.pname{font-size:13px;font-weight:700;margin-bottom:2px;padding-right:60px;line-height:1.3}
+.pbrand{font-size:10px;color:var(--a);font-weight:700;text-transform:uppercase;margin-bottom:5px}
+.pprice{font-size:16px;font-weight:800;color:var(--pl)}
+.poprice{font-size:11px;color:var(--tx2);text-decoration:line-through;margin-left:4px}
+.pspecs{display:flex;flex-wrap:wrap;gap:3px;margin:6px 0}
+.ptag{padding:2px 5px;background:var(--bgi);border:1px solid var(--bdr);border-radius:4px;font-size:10px;color:var(--tx2)}
+.prating{font-size:11px;color:var(--warn)}
+.pstock{font-size:10px;color:var(--ok);margin-top:2px}
+
+/* FILTER CHIPS */
+.fchips{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px}
+.fchip{padding:5px 12px;background:var(--bgc2);border:1px solid var(--bdr);border-radius:20px;font-size:12px;color:var(--tx2);cursor:pointer}
+.fchip.active{background:var(--p);border-color:var(--p);color:#fff}
+
+/* AI SEARCH */
+.ai-area{background:linear-gradient(135deg,rgba(108,92,231,.08),rgba(0,206,201,.05));border:1px solid rgba(108,92,231,.2);border-radius:var(--r);padding:14px;margin-bottom:14px}
+.ai-title{font-size:12px;font-weight:700;color:var(--a);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.ai-badge{display:inline-block;padding:2px 8px;background:linear-gradient(135deg,var(--p),var(--a));border-radius:20px;font-size:10px;font-weight:700;color:#fff}
+.ai-row{display:flex;gap:8px}
+.ai-inp{flex:1;padding:10px 13px;background:var(--bgi);border:1.5px solid rgba(0,206,201,.3);border-radius:var(--rs);color:var(--tx);font-size:14px;font-family:inherit}
+.ai-inp:focus{outline:none;border-color:var(--a)}
+.ai-stat{font-size:11px;color:var(--tx2);margin-top:6px;min-height:16px}
+.hist-area{margin-top:8px}
+.hist-lbl{font-size:11px;color:var(--tx2);margin-bottom:5px}
+.hist-chips{display:flex;flex-wrap:wrap;gap:5px}
+.hist-chip{padding:4px 10px;background:rgba(108,92,231,.1);border:1px solid var(--p);border-radius:16px;font-size:11px;color:var(--pl);cursor:pointer;display:flex;align-items:center;gap:5px}
+.hist-chip:active{background:var(--p);color:#fff}
+.hist-del{background:none;border:none;color:var(--tx2);font-size:12px;cursor:pointer;padding:0;line-height:1}
+.ai-res-hdr{margin:16px 0 10px;font-size:13px;font-weight:700;color:var(--a)}
+.ai-pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:13px}
+
+/* BILLING */
+.bc{background:var(--bgc);border:1px solid var(--bdr);border-radius:var(--r);padding:13px;margin-bottom:9px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.bc-inf{flex:1;min-width:0}
+.bc-nm{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bc-dt{font-size:11px;color:var(--tx2);margin-top:2px}
+
+/* PAGE HEADER */
+.ph{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px;gap:8px;flex-wrap:wrap}
+.ph h2{font-size:17px;font-weight:700}
+
+/* API KEY */
+.ak-wrap{position:relative;display:flex;gap:8px}
+.ak-wrap .fi{flex:1;padding-right:40px}
+.ak-eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--tx2);font-size:16px}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-thumb{background:var(--bdr);border-radius:4px}
+
+/* ===== RESPONSIVE ===== */
+@media(min-width:768px){
+  :root{--hh:60px}
+  .htime{display:block}
+  .htitle{font-size:17px}
+  /* Desktop: show desktop toggle, hide mobile stuff */
+  .ctog{display:flex}
+  .bnav,.bfab{display:none !important}
+  .pw{padding-bottom:0}
+  .mo{align-items:center}
+  .md{border-radius:16px}
+  .sg{grid-template-columns:repeat(5,1fr)}
+  .fr3{grid-template-columns:1fr 1fr 1fr}
+  /* Desktop chatbot position */
+  .cwin{bottom:24px;right:24px;width:370px;height:540px;border-radius:16px}
+}
+@media(max-width:767px){
+  /* Mobile: hide desktop tabs, show bottom nav + fab */
+  .ntabs{display:none}
+  .bnav{display:block}
+  .bfab{display:flex;bottom:calc(var(--bnh) + var(--sb) + 10px)}
+  .ctog{display:none !important}
+  .pw{padding-bottom:calc(var(--bnh) + var(--sb) + 6px)}
+  .pgrid,.ai-pgrid{grid-template-columns:1fr 1fr}
+  .sg{grid-template-columns:1fr 1fr}
+  .fr3{grid-template-columns:1fr 1fr}
+  .hsub{display:none}
+  /* Mobile chatbot position */
+  .cwin{left:10px;right:10px;bottom:calc(var(--bnh) + var(--sb) + 8px);border-radius:16px;height:calc(100dvh - var(--hh) - var(--bnh) - 28px);max-height:500px}
+}
+@media(max-width:400px){
+  .pgrid,.ai-pgrid,.sg{grid-template-columns:1fr}
+  .fr2,.fr3{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="hl">
+    <div class="logo">H</div>
+    <div><div class="htitle">Hermes AI</div><div class="hsub">Credit System</div></div>
+  </div>
+  <div class="hr">
+    <span class="htime" id="hTime"></span>
+    <button class="ibtn" onclick="toggleFS()" title="Fullscreen">⛶</button>
+    <button class="ibtn" onclick="exportData()" title="Backup">💾</button>
+  </div>
+</div>
+
+<!-- INSTALL BANNER -->
+<div id="instBanner">
+  <p>📱 Install Hermes AI sebagai app!</p>
+  <button class="btnInst" id="btnInstall">Install</button>
+  <button class="btnInstX" onclick="dismissInst()">✕</button>
+</div>
+
+<!-- API KEY BANNER -->
+<div id="apiBanner">
+  <p>🔑 Set API Key untuk aktifkan pencarian AI & chatbot pintar</p>
+  <button class="btnApi" onclick="switchTab('settings');setBni('settings')">Set API Key</button>
+  <button class="btnApiX" onclick="this.parentElement.style.display='none'">✕</button>
+</div>
+
+<!-- DESKTOP TABS -->
+<div class="ntabs">
+  <div class="ntab active" data-tab="dashboard" onclick="switchTab('dashboard')">📊 Dashboard</div>
+  <div class="ntab" data-tab="search" onclick="switchTab('search')">🔍 Produk AI</div>
+  <div class="ntab" data-tab="customers" onclick="switchTab('customers')">👥 Nasabah</div>
+  <div class="ntab" data-tab="credit" onclick="switchTab('credit')">💰 Kredit</div>
+  <div class="ntab" data-tab="transactions" onclick="switchTab('transactions')">📈 Transaksi</div>
+  <div class="ntab" data-tab="billing" onclick="switchTab('billing')">📧 Penagihan</div>
+  <div class="ntab" data-tab="settings" onclick="switchTab('settings')">⚙ Setting</div>
+</div>
+
+<!-- PAGE WRAP -->
+<div class="pw" id="pw">
+<div class="mc">
+
+<!-- DASHBOARD -->
+<div class="tc active" id="tab-dashboard">
+  <div class="sg">
+    <div class="sc pur"><div class="slbl">Nasabah</div><div class="sval" id="stC">0</div><div class="ssub">Total</div></div>
+    <div class="sc grn"><div class="slbl">Kredit Aktif</div><div class="sval" id="stA">0</div><div class="ssub" id="stAv">Rp 0</div></div>
+    <div class="sc cyn"><div class="slbl">Lunas</div><div class="sval" id="stL">0</div><div class="ssub" id="stLv">Rp 0</div></div>
+    <div class="sc org"><div class="slbl">Jatuh Tempo</div><div class="sval" id="stJ">0</div><div class="ssub" id="stJv">Rp 0</div></div>
+    <div class="sc red"><div class="slbl">Belum Bayar</div><div class="sval" id="stB">0</div><div class="ssub" id="stBv">Rp 0</div></div>
+  </div>
+  <div class="card">
+    <div class="ch"><div class="ct"><div class="cti">💸</div>Transaksi Terakhir</div></div>
+    <div class="tw"><table><thead><tr><th>Tanggal</th><th>Nasabah</th><th>Jenis</th><th>Jumlah</th></tr></thead><tbody id="tblRec"></tbody></table></div>
+    <div class="es" id="emRec" style="display:none"><div class="es-i">💸</div><p>Belum ada transaksi</p></div>
+  </div>
+  <div class="card">
+    <div class="ch"><div class="ct"><div class="cti">⏰</div>Jatuh Tempo ≤ 7 Hari</div></div>
+    <div class="tw"><table><thead><tr><th>Nasabah</th><th>No. Kredit</th><th>Tempo</th><th>Angsuran</th><th></th></tr></thead><tbody id="tblDue"></tbody></table></div>
+    <div class="es" id="emDue" style="display:none"><div class="es-i">✅</div><p>Tidak ada jatuh tempo</p></div>
+  </div>
+</div>
+
+<!-- PRODUK / AI SEARCH -->
+<div class="tc" id="tab-search">
+  <div class="ai-area">
+    <div class="ai-title">🤖 Cari Produk dengan AI <span id="aiBadge" style="display:none" class="ai-badge">OpenRouter AI</span></div>
+    <div class="ai-row">
+      <input type="text" class="ai-inp" id="aiQ" placeholder="Contoh: HP gaming 5G dibawah 3 juta..." onkeydown="if(event.key==='Enter')aiSearch()">
+      <button class="btn btn-a btn-sm" onclick="aiSearch()">🔍 Cari</button>
+    </div>
+    <label style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--tx2);cursor:pointer;margin-top:8px">
+      <input type="checkbox" id="aiOnlineMode" checked style="accent-color:var(--a)"> 🌐 Riset harga & model HP <b style="color:var(--a)">terkini</b> dari internet (bukan data lama)
+    </label>
+    <div id="aiStat" class="ai-stat"></div>
+    <div id="histArea" style="display:none" class="hist-area">
+      <div class="hist-lbl">🕐 Riwayat pencarian:</div>
+      <div class="hist-chips" id="histChips"></div>
+    </div>
+  </div>
+  <!-- Local catalog filter (hidden by default, shown only when no API key) -->
+  <div id="localSection" style="display:none">
+    <div style="font-size:12px;color:var(--tx2);margin-bottom:10px">📦 Katalog Lokal (set API Key untuk pencarian AI)</div>
+    <div class="fchips">
+      <div class="fchip active" data-f="all" onclick="setF('all')">Semua</div>
+      <div class="fchip" data-f="samsung" onclick="setF('samsung')">Samsung</div>
+      <div class="fchip" data-f="xiaomi" onclick="setF('xiaomi')">Xiaomi</div>
+      <div class="fchip" data-f="realme" onclick="setF('realme')">realme</div>
+      <div class="fchip" data-f="infinix" onclick="setF('infinix')">Infinix</div>
+      <div class="fchip" data-f="motorola" onclick="setF('motorola')">Motorola</div>
+      <div class="fchip" data-f="2jt" onclick="setF('2jt')">&lt;2 Juta</div>
+      <div class="fchip" data-f="5g" onclick="setF('5g')">5G</div>
+      <div class="fchip" data-f="gaming" onclick="setF('gaming')">Gaming</div>
+    </div>
+    <div class="pgrid" id="pgLocal"></div>
+    <div class="es" id="emLocal" style="display:none"><div class="es-i">🔍</div><p>Produk tidak ditemukan</p></div>
+  </div>
+  <!-- AI Results -->
+  <div id="aiResSection" style="display:none">
+    <div class="ai-res-hdr">🤖 Rekomendasi AI:</div>
+    <div class="ai-pgrid" id="aiResGrid"></div>
+  </div>
+</div>
+
+<!-- NASABAH -->
+<div class="tc" id="tab-customers">
+  <div class="ph"><h2>Daftar Nasabah</h2><button class="btn btn-p" onclick="openM('mCust')">+ Tambah</button></div>
+  <div style="position:relative;margin-bottom:13px">
+    <span style="position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--tx2)">🔍</span>
+    <input type="search" class="fi" id="srcCust" style="padding-left:40px" placeholder="Cari nasabah..." oninput="renderCust()">
+  </div>
+  <div class="tw"><table><thead><tr><th>#</th><th>Nama</th><th>Telepon</th><th>Alamat</th><th>Aksi</th></tr></thead><tbody id="tblCust"></tbody></table></div>
+  <div class="es" id="emCust" style="display:none"><div class="es-i">👥</div><h3>Belum Ada Nasabah</h3></div>
+</div>
+
+<!-- KREDIT -->
+<div class="tc" id="tab-credit">
+  <div class="ph"><h2>Data Kredit</h2><button class="btn btn-p" onclick="openM('mCredit')">+ Buat Kredit</button></div>
+  <div class="tw"><table><thead><tr><th>No. Kredit</th><th>Nasabah</th><th>Produk</th><th>Harga</th><th>Sisa</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="tblCr"></tbody></table></div>
+  <div class="es" id="emCr" style="display:none"><div class="es-i">💰</div><h3>Belum Ada Kredit</h3></div>
+</div>
+
+<!-- TRANSAKSI -->
+<div class="tc" id="tab-transactions">
+  <div class="ph"><h2>Riwayat Transaksi</h2><button class="btn btn-a" onclick="openM('mTrans')">+ Catat</button></div>
+  <div class="tw"><table><thead><tr><th>Tanggal</th><th>No. Kredit</th><th>Nasabah</th><th>Jenis</th><th>Jumlah</th><th>Ket</th><th>Aksi</th></tr></thead><tbody id="tblTr"></tbody></table></div>
+  <div class="es" id="emTr" style="display:none"><div class="es-i">📈</div><h3>Belum Ada Transaksi</h3></div>
+</div>
+
+<!-- PENAGIHAN -->
+<div class="tc" id="tab-billing">
+  <div class="ph"><h2>Penagihan WA</h2><button class="btn btn-wa btn-sm" onclick="kirimSemua()">📧 Kirim Massal</button></div>
+  <div class="card">
+    <div class="ch"><div class="ct"><div class="cti">📝</div>Template Pesan</div></div>
+    <div class="fg"><textarea class="fta" id="billTpl" rows="4">Kepada Yth. {{NAMA}}, Kredit {{NO_KREDIT}} produk {{PRODUK}} sisa {{SISA}}, tempo {{TANGGAL_TEMPO}}. Mohon segera bayar. {{NAMA_PENGIRIM}} - {{NAMA_TOKO}}</textarea></div>
+    <div class="fr2">
+      <div class="fg"><label class="fl">Nama Pengirim</label><input type="text" class="fi" id="billSender" value="Admin"></div>
+      <div class="fg"><label class="fl">Nama Toko</label><input type="text" class="fi" id="billStore" value="Toko Kredit"></div>
+    </div>
+  </div>
+  <div id="billList"></div>
+  <div class="es" id="emBill" style="display:none"><div class="es-i">✅</div><h3>Tidak Ada Tagihan</h3></div>
+</div>
+
+<!-- SETTINGS -->
+<div class="tc" id="tab-settings">
+  <div class="card">
+    <div class="ch"><div class="ct"><div class="cti">🔑</div>API Key OpenRouter</div></div>
+    <div class="fg">
+      <label class="fl">OpenRouter API Key (untuk AI Search & Chatbot)</label>
+      <div class="ak-wrap">
+        <input type="password" class="fi" id="akInp" placeholder="sk-or-v1-..." autocomplete="off">
+        <button class="ak-eye" onclick="toggleAkVis()">👁</button>
+      </div>
+    </div>
+    <div class="fg">
+      <label class="fl">Model AI</label>
+      <select class="fs" id="akModel">
+        <option value="cohere/north-mini-code:free">cohere/north-mini-code:free (Gratis)</option>
+        <option value="meta-llama/llama-3.3-70b-instruct:free">meta-llama/llama-3.3-70b-instruct:free (Gratis)</option>
+        <option value="google/gemini-2.0-flash-exp:free">google/gemini-2.0-flash-exp:free (Gratis)</option>
+        <option value="deepseek/deepseek-chat-v3.1:free">deepseek/deepseek-chat-v3.1:free (Gratis)</option>
+      </select>
+    </div>
+    <div style="font-size:11px;color:var(--tx2);margin-bottom:10px">Dapatkan API Key gratis di <strong style="color:var(--a)">openrouter.ai</strong> → Keys</div>
+    <button class="btn btn-p" onclick="saveApiKey()">💾 Simpan</button>
+    <button class="btn btn-o" style="margin-left:8px" onclick="testApiKey()">🧪 Test Koneksi</button>
+  </div>
+  <div class="card">
+    <div class="ch"><div class="ct"><div class="cti">⚙</div>Pengaturan Toko</div></div>
+    <div class="fg"><label class="fl">Nama Toko</label><input type="text" class="fi" id="setName"></div>
+    <div class="fg"><label class="fl">Alamat</label><textarea class="fta" id="setAddr" rows="2"></textarea></div>
+    <div class="fr2">
+      <div class="fg"><label class="fl">Telepon</label><input type="text" class="fi" id="setPhone"></div>
+      <div class="fg"><label class="fl">Bunga Default %</label><input type="number" class="fi" id="setRate" value="10"></div>
+    </div>
+    <button class="btn btn-p" onclick="saveSettings()">💾 Simpan Pengaturan</button>
+  </div>
+  <div class="card">
+    <div class="ch"><div class="ct"><div class="cti">🔧</div>Tool AI Aktif</div></div>
+    <div style="font-size:12px;color:var(--tx2);line-height:2">
+      🌐 <b style="color:var(--tx)">Cari Harga HP Online</b> — riset harga terkini di internet<br>
+      👥 <b style="color:var(--tx)">Cek Data Nasabah</b> — query nasabah & status kreditnya<br>
+      📊 <b style="color:var(--tx)">Statistik Kredit</b> — ringkasan bisnis real-time<br>
+      🧮 <b style="color:var(--tx)">Simulasi Kredit</b> — hitung angsuran otomatis<br>
+      📝 <b style="color:var(--tx)">Simpan Catatan</b> — AI catat info penting dari chat
+    </div>
+  </div>
+  <div class="card">
+    <div class="ch"><div class="ct"><div class="cti">📝</div>Catatan dari AI</div><button class="btn btn-o btn-sm" onclick="renderNotes()">🔄</button></div>
+    <div id="notesList"></div>
+    <div class="es" id="emNotes" style="display:none;padding:24px 10px"><div class="es-i" style="font-size:28px">📝</div><p style="font-size:12px">Belum ada catatan. AI akan menyimpan otomatis saat ada info penting di chat.</p></div>
+  </div>
+  <div class="card">
+    <div class="ch"><div class="ct"><div class="cti">💾</div>Backup & Restore</div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-a" onclick="exportData()">📂 Export JSON</button>
+      <button class="btn btn-o" onclick="document.getElementById('impFile').click()">📄 Import JSON</button>
+      <input type="file" id="impFile" accept=".json" style="display:none" onchange="importData(event)">
+      <button class="btn btn-o" onclick="clearChatMemory()">🧠 Hapus Memory Chat</button>
+      <button class="btn btn-err" onclick="confirmReset()">🗑 Reset Semua</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ch"><div class="ct"><div class="cti">📱</div>Tentang Hermes AI</div></div>
+    <p style="font-size:12px;color:var(--tx2);line-height:1.8">
+      <strong style="color:var(--tx)">Hermes AI Credit System v2.1 — PWA</strong><br>
+      ✅ Installable di Android & iOS<br>
+      ✅ Offline mode (Service Worker)<br>
+      ✅ AI Search produk + riset harga online real-time<br>
+      ✅ Chatbot dengan memory percakapan tersimpan<br>
+      ✅ Struk kredit & pembayaran<br>
+      ✅ Chatbot AI OpenRouter terintegrasi<br>
+      📦 Data tersimpan lokal di browser
+    </p>
+  </div>
+</div>
+
+</div><!-- end mc -->
+</div><!-- end pw -->
+
+<!-- BOTTOM NAV (Mobile) -->
+<nav class="bnav" id="bnav">
+  <div class="bnav-inner">
+    <div class="bni active" data-t="dashboard" onclick="switchTab('dashboard');setBni('dashboard')"><span class="bni-icon">📊</span><span class="bni-lbl">Home</span></div>
+    <div class="bni" data-t="search" onclick="switchTab('search');setBni('search')"><span class="bni-icon">🔍</span><span class="bni-lbl">Produk</span></div>
+    <div class="bni" data-t="customers" onclick="switchTab('customers');setBni('customers')"><span class="bni-icon">👥</span><span class="bni-lbl">Nasabah</span></div>
+    <div class="bni" data-t="credit" onclick="switchTab('credit');setBni('credit')"><span class="bni-icon">💰</span><span class="bni-lbl">Kredit</span></div>
+    <div class="bni" data-t="transactions" onclick="switchTab('transactions');setBni('transactions')"><span class="bni-icon">📈</span><span class="bni-lbl">Transaksi</span></div>
+    <div class="bni" data-t="billing" onclick="switchTab('billing');setBni('billing')"><span class="bni-icon">📧</span><span class="bni-lbl">Tagih</span></div>
+    <div class="bni" data-t="settings" onclick="switchTab('settings');setBni('settings')"><span class="bni-icon">⚙</span><span class="bni-lbl">Setting</span></div>
+  </div>
+</nav>
+
+<!-- FAB Chatbot Mobile -->
+<button class="bfab" id="bfab" onclick="toggleCbot()">🤖</button>
+
+<!-- Desktop Chatbot Toggle -->
+<button class="ctog" id="ctog" onclick="toggleCbot()">🤖</button>
+
+<!-- CHATBOT -->
+<div class="cwin" id="cwin">
+  <div class="c-hdr">
+    <div class="c-av">🤖</div>
+    <div class="c-info"><div class="c-name">Hermes AI</div><div class="c-stat"><span class="dot-on"></span> Online <span id="memBadge" style="margin-left:4px;opacity:.8">· 💾 Memory</span></div></div>
+    <button class="c-close" onclick="clearChatMemory()" title="Hapus riwayat chat" style="background:none;border:none;color:rgba(255,255,255,.7);font-size:15px;cursor:pointer;margin-right:4px">🗑</button>
+    <button class="c-close" onclick="toggleCbot()">✕</button>
+  </div>
+  <div class="c-msgs" id="cMsgs"></div>
+  <div style="padding:6px 11px 0;display:flex;align-items:center;gap:6px">
+    <label style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--tx2);cursor:pointer">
+      <input type="checkbox" id="onlineMode" style="accent-color:var(--p)"> 🌐 Riset Harga Online (real-time)
+    </label>
+  </div>
+  <div class="c-inp-row">
+    <input type="text" class="c-inp" id="cInp" placeholder="Tanya sesuatu..." onkeydown="if(event.key==='Enter')sendChat()">
+    <button class="c-send" onclick="sendChat()">➤</button>
+  </div>
+  <div style="padding:0 11px 10px;display:flex;gap:5px;flex-wrap:wrap">
+    <span class="qr-btn" onclick="qrChat('Riset harga HP terbaru di pasaran Indonesia bulan ini')">🌐 Harga HP Terkini</span>
+    <span class="qr-btn" onclick="qrChat('Hitung simulasi kredit HP 3 juta DP 500rb tenor 12 bulan')">🧮 Simulasi Kredit</span>
+    <span class="qr-btn" onclick="qrChat('statistik')">Statistik</span>
+    <span class="qr-btn" onclick="qrChat('help')">Help</span>
+  </div>
+</div>
+
+<!-- MODAL NASABAH -->
+<div class="mo" id="mCust">
+  <div class="md">
+    <div class="mhandle"></div>
+    <div class="mhdr"><h3 id="mCustTitle">Tambah Nasabah</h3><button class="mclose" onclick="closeM('mCust')">✕</button></div>
+    <div class="mbdy">
+      <div class="fr2"><div class="fg"><label class="fl">Nama *</label><input type="text" class="fi" id="cName"></div><div class="fg"><label class="fl">No. KTP</label><input type="text" class="fi" id="cKtp" inputmode="numeric"></div></div>
+      <div class="fr2"><div class="fg"><label class="fl">Telepon/WA *</label><input type="tel" class="fi" id="cPhone" placeholder="08xx"></div><div class="fg"><label class="fl">Tgl Lahir</label><input type="date" class="fi" id="cBirth"></div></div>
+      <div class="fg"><label class="fl">Alamat *</label><textarea class="fta" id="cAddr"></textarea></div>
+      <div class="fr2"><div class="fg"><label class="fl">Pekerjaan</label><input type="text" class="fi" id="cJob"></div><div class="fg"><label class="fl">Penghasilan</label><input type="text" class="fi" id="cInc" inputmode="numeric"></div></div>
+      <input type="hidden" id="cEid">
+    </div>
+    <div class="mftr"><button class="btn btn-o" onclick="closeM('mCust')">Batal</button><button class="btn btn-p" onclick="saveCust()">Simpan</button></div>
+  </div>
+</div>
+
+<!-- MODAL KREDIT -->
+<div class="mo" id="mCredit">
+  <div class="md">
+    <div class="mhandle"></div>
+    <div class="mhdr"><h3 id="mCrTitle">Buat Kredit Baru</h3><button class="mclose" onclick="closeM('mCredit')">✕</button></div>
+    <div class="mbdy">
+      <div class="fg"><label class="fl">Nasabah *</label><select class="fs" id="crCust"><option value="">-- Pilih Nasabah --</option></select></div>
+      <div class="fg"><label class="fl">Nama Produk *</label><input type="text" class="fi" id="crProd" placeholder="Nama HP/barang"></div>
+      <div class="fg"><label class="fl">Cari Katalog Lokal</label><input type="search" class="fi" id="crSrc" placeholder="Ketik brand/nama..." oninput="srcCrProd()"><div id="crProdRes" style="margin-top:5px;max-height:150px;overflow-y:auto;border:1px solid var(--bdr);border-radius:8px;display:none"></div></div>
+      <div class="fr3"><div class="fg"><label class="fl">Harga *</label><input type="number" class="fi" id="crPrice" inputmode="numeric"></div><div class="fg"><label class="fl">DP</label><input type="number" class="fi" id="crDP" inputmode="numeric"></div><div class="fg"><label class="fl">Bunga %</label><input type="number" class="fi" id="crRate" value="10"></div></div>
+      <div class="fr2"><div class="fg"><label class="fl">Tenor</label><select class="fs" id="crTenor"><option value="3">3 bln</option><option value="6">6 bln</option><option value="9">9 bln</option><option value="12" selected>12 bln</option><option value="18">18 bln</option><option value="24">24 bln</option></select></div><div class="fg"><label class="fl">Tgl Mulai</label><input type="date" class="fi" id="crStart"></div></div>
+      <div class="fg"><label class="fl">Catatan</label><input type="text" class="fi" id="crNote"></div>
+      <div style="background:var(--bgi);border:1px solid var(--bdr);border-radius:8px;padding:11px;margin-top:4px"><div style="font-size:10px;color:var(--tx2);margin-bottom:4px">📊 KALKULASI ANGSURAN</div><div id="crCalc" style="font-size:13px;font-weight:700;color:var(--pl)">Isi data untuk menghitung...</div></div>
+      <input type="hidden" id="crEid">
+    </div>
+    <div class="mftr"><button class="btn btn-o" onclick="closeM('mCredit')">Batal</button><button class="btn btn-p" onclick="saveCr()">🧾 Simpan & Cetak Struk</button></div>
+  </div>
+</div>
+
+<!-- MODAL TRANSAKSI -->
+<div class="mo" id="mTrans">
+  <div class="md">
+    <div class="mhandle"></div>
+    <div class="mhdr"><h3>Catat Transaksi</h3><button class="mclose" onclick="closeM('mTrans')">✕</button></div>
+    <div class="mbdy">
+      <div class="fg"><label class="fl">Kredit *</label><select class="fs" id="trCr"><option value="">-- Pilih Kredit --</option></select></div>
+      <div class="fr2"><div class="fg"><label class="fl">Jenis</label><select class="fs" id="trType"><option value="pembayaran">💚 Pembayaran (Masuk)</option><option value="penambahan">🔴 Keluar</option></select></div><div class="fg"><label class="fl">Jumlah *</label><input type="number" class="fi" id="trAmt" inputmode="numeric"></div></div>
+      <div class="fg"><label class="fl">Keterangan</label><input type="text" class="fi" id="trNote"></div>
+    </div>
+    <div class="mftr"><button class="btn btn-o" onclick="closeM('mTrans')">Batal</button><button class="btn btn-a" onclick="saveTr()">🧾 Simpan & Cetak Struk</button></div>
+  </div>
+</div>
+
+<!-- STRUK MODAL -->
+<div class="struk-bg" id="skBg">
+  <div class="struk" id="skContent">
+    <div class="sk-hdr">
+      <h3 id="skNamaToko">TOKO KREDIT</h3>
+      <p id="skAlamat"></p>
+      <p id="skTelp"></p>
+    </div>
+    <div class="sk-bdy">
+      <div class="sk-row"><span id="skJenis" style="font-weight:700;font-size:13px">STRUK</span><span id="skNomor"></span></div>
+      <div class="sk-row"><span>Tanggal</span><span id="skTgl"></span></div>
+      <hr class="sk-sep">
+      <div class="sk-row"><span>Nasabah</span><span id="skNasabah"></span></div>
+      <div class="sk-row"><span>No. HP</span><span id="skHp"></span></div>
+      <div id="skDetail"></div>
+      <hr class="sk-sep">
+      <div class="sk-row total"><span id="skTotalLbl">TOTAL</span><span id="skTotal"></span></div>
+      <div id="skSisa"></div>
+    </div>
+    <div class="sk-foot" id="skFoot">Terima kasih atas kepercayaan Anda 🙏</div>
+    <div class="sk-acts">
+      <button class="btn btn-p" style="flex:1;justify-content:center" onclick="printStruk()">🖨 Print</button>
+      <button class="btn btn-wa" style="flex:1;justify-content:center" onclick="waStruk()">📲 WA</button>
+      <button class="btn btn-o" style="flex:1;justify-content:center" onclick="closeStruk()">✕ Tutup</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-c" id="toastC"></div>
+
+<script>
+/* ================================================================
+   HERMES AI CREDIT SYSTEM v2.1 — PWA + AI Search + Struk + Bug Fixes
+   ================================================================ */
+
+/* ---- STORAGE ---- */
+var SK={c:'hc_c',cr:'hc_cr',tr:'hc_tr',s:'hc_s',chat:'hc_chat',hist:'hc_hist',ak:'hc_ak',akm:'hc_akm',notes:'hc_notes'};
+function gd(k){try{return JSON.parse(localStorage.getItem(k))||[]}catch(e){return[]}}
+function sd(k,d){localStorage.setItem(k,JSON.stringify(d))}
+function gs(){var d={storeName:'Toko Kredit',storeAddress:'',storePhone:'',interestRate:10,senderName:'Admin'};try{return Object.assign({},d,JSON.parse(localStorage.getItem(SK.s)||'{}'))}catch(e){return d}}
+function getAK(){return localStorage.getItem(SK.ak)||''}
+function getModel(){return localStorage.getItem(SK.akm)||'cohere/north-mini-code:free'}
+
+/* ---- LOCAL PRODUCTS (fallback catalog) ---- */
+var LP=[
+  {id:1,n:'Samsung Galaxy A05s 6/128GB',b:'samsung',p:2099000,op:2299000,s:['6.5" PLS','SD680','50MP','5000mAh'],r:4.3,st:25},
+  {id:2,n:'Samsung Galaxy A06 5G 6/128GB',b:'samsung',p:2099000,op:2399000,s:['6.7"','Dimensity 6300','5G','5000mAh'],r:4.4,st:30},
+  {id:3,n:'Samsung Galaxy A14 5G 6/128GB',b:'samsung',p:2399000,op:2599000,s:['6.6" FHD+','Exynos 1330','5G','5000mAh'],r:4.5,st:20},
+  {id:4,n:'Samsung Galaxy A15 8/128GB',b:'samsung',p:2699000,op:2899000,s:['6.5" AMOLED','Helio G99','8GB','5000mAh'],r:4.7,st:35},
+  {id:5,n:'Samsung Galaxy A16 5G 8/128GB',b:'samsung',p:2999000,op:3299000,s:['6.7" AMOLED','Dimensity 6300','5G','5000mAh'],r:4.6,st:18},
+  {id:6,n:'Samsung Galaxy A17 8/128GB',b:'samsung',p:3299000,op:3499000,s:['6.7" AMOLED','Exynos 1330','8GB','5000mAh'],r:4.8,st:12},
+  {id:7,n:'Xiaomi Redmi 13C 8/256GB',b:'xiaomi',p:2199000,op:2399000,s:['6.74" IPS','Helio G88','256GB','5000mAh'],r:4.4,st:40},
+  {id:8,n:'Xiaomi Redmi Note 14 8/256GB',b:'xiaomi',p:2799000,op:2999000,s:['6.67" AMOLED','SD685','108MP','5000mAh'],r:4.6,st:22},
+  {id:9,n:'Xiaomi Redmi A3 4/128GB',b:'xiaomi',p:1499000,op:1699000,s:['6.71" IPS','Helio G36','128GB','5000mAh'],r:4.1,st:50},
+  {id:10,n:'realme C67 8/256GB',b:'realme',p:2499000,op:2699000,s:['6.72" AMOLED','SD685','108MP','5000mAh'],r:4.5,st:28},
+  {id:11,n:'realme C85 6/128GB',b:'realme',p:2499000,op:2799000,s:['6.8" 144Hz','SD685','7000mAh','IP69'],r:4.7,st:15},
+  {id:12,n:'Infinix HOT 60 Pro+ 8/256GB',b:'infinix',p:2299000,op:2499000,s:['6.78" AMOLED','Helio G99','33W','5000mAh'],r:4.4,st:20},
+  {id:13,n:'Infinix Note 40 8/256GB',b:'infinix',p:2799000,op:2999000,s:['6.78" 120Hz','Helio G99','Wireless','5000mAh'],r:4.5,st:18},
+  {id:14,n:'Motorola Moto G45 5G 8/256GB',b:'motorola',p:2899000,op:3099000,s:['6.56" 120Hz','SD685','5G','5000mAh'],r:4.5,st:16},
+  {id:15,n:'Motorola Moto G06 8/256GB',b:'motorola',p:2199000,op:2399000,s:['6.88" 120Hz','Helio G85','256GB','5000mAh'],r:4.3,st:25},
+  {id:16,n:'Samsung Galaxy A07 6/128GB',b:'samsung',p:1899000,op:2099000,s:['6.7" PLS','Helio G99','5000mAh','IP54'],r:4.3,st:30},
+  {id:17,n:'Xiaomi POCO M6 Pro 8/256GB',b:'xiaomi',p:2599000,op:2799000,s:['6.77" 120Hz','SD 7s Gen2','67W','5110mAh'],r:4.6,st:14},
+  {id:18,n:'Infinix GT 20 Pro 8/256GB',b:'infinix',p:2999000,op:3299000,s:['6.78" 144Hz','Dimensity 8200','Gaming','5000mAh'],r:4.7,st:10}
+];
+
+/* ---- UTILS ---- */
+function Rp(n){return n?'Rp '+Number(n).toLocaleString('id-ID'):'Rp 0'}
+function fmtD(d){return d?new Date(d).toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'}):'-'}
+function fmtDT(d){var x=new Date(d);return x.toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'})+' '+x.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}
+function tdy(){return new Date().toISOString().split('T')[0]}
+function gid(){return 'HC'+Date.now().toString(36).toUpperCase()+Math.random().toString(36).substr(2,4).toUpperCase()}
+function gcrid(){return 'KR-'+new Date().getFullYear().toString().substr(2)+String(new Date().getMonth()+1).padStart(2,'0')+'-'+Math.random().toString(36).substr(2,4).toUpperCase()}
+
+function toast(m,t){
+  var c=document.getElementById('toastC');
+  var d=document.createElement('div');d.className='toast t-'+(t||'ok');d.textContent=m;
+  c.appendChild(d);
+  setTimeout(function(){d.style.opacity='0';d.style.transition='opacity .3s';setTimeout(function(){d.remove()},300)},3200);
+}
+
+/* ---- MODAL: FIX - proper open/close ---- */
+function openM(id){
+  var el=document.getElementById(id);if(!el)return;
+  el.classList.add('open');
+  if(id==='mCredit'){fillCrCust();resetCr()}
+  if(id==='mTrans'){fillTrCr()}
+}
+function closeM(id){
+  var el=document.getElementById(id);if(!el)return;
+  el.classList.remove('open');
+}
+
+/* ---- NAVIGATION ---- */
+function switchTab(t){
+  document.querySelectorAll('.ntab').forEach(function(x){x.classList.remove('active')});
+  document.querySelectorAll('.tc').forEach(function(x){x.classList.remove('active')});
+  var nt=document.querySelector('.ntab[data-tab="'+t+'"]');if(nt)nt.classList.add('active');
+  var tc=document.getElementById('tab-'+t);if(tc)tc.classList.add('active');
+  document.getElementById('pw').scrollTop=0;
+  if(t==='dashboard')renderDash();
+  else if(t==='customers')renderCust();
+  else if(t==='credit')renderCr();
+  else if(t==='transactions')renderTr();
+  else if(t==='billing')renderBill();
+  else if(t==='search'){renderHist();checkLocalSection()}
+  else if(t==='settings')loadSettings();
+}
+function setBni(t){
+  document.querySelectorAll('.bni').forEach(function(x){x.classList.remove('active')});
+  var el=document.querySelector('.bni[data-t="'+t+'"]');if(el)el.classList.add('active');
+}
+
+/* ---- CLOCK ---- */
+setInterval(function(){var el=document.getElementById('hTime');if(el)el.textContent=new Date().toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})},1000);
+function toggleFS(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(function(){})}
+
+/* ---- PRODUK TAB: show local only if no API key ---- */
+function checkLocalSection(){
+  var hasKey=!!getAK();
+  document.getElementById('localSection').style.display=hasKey?'none':'block';
+  if(!hasKey)renderLocalProd();
+  renderHist();
+}
+
+/* ---- LOCAL PRODUCTS (shown when no API key) ---- */
+var curF='all';
+function setF(f){
+  curF=f;
+  document.querySelectorAll('.fchip').forEach(function(c){c.classList.toggle('active',c.dataset.f===f)});
+  renderLocalProd();
+}
+function renderLocalProd(){
+  var fl=LP.filter(function(x){
+    if(curF==='samsung')return x.b==='samsung';
+    if(curF==='xiaomi')return x.b==='xiaomi';
+    if(curF==='realme')return x.b==='realme';
+    if(curF==='infinix')return x.b==='infinix';
+    if(curF==='motorola')return x.b==='motorola';
+    if(curF==='2jt')return x.p<2e6;
+    if(curF==='5g')return x.s.some(function(s){return s.includes('5G')});
+    if(curF==='gaming')return x.s.some(function(s){return s.includes('Gaming')||s.includes('144Hz')});
+    return true;
+  });
+  var g=document.getElementById('pgLocal'),e=document.getElementById('emLocal');
+  if(!fl.length){g.innerHTML='';e.style.display='block';return}
+  e.style.display='none';
+  g.innerHTML=fl.map(function(x){
+    return '<div class="pc" onclick="pilihProd({n:\''+x.n+'\',p:'+x.p+'})">'+
+      '<span class="pbdg pb-'+x.b+'">'+x.b.toUpperCase()+'</span>'+
+      '<div class="pbrand">'+x.b+'</div>'+
+      '<div class="pname">'+x.n+'</div>'+
+      '<div class="pprice">'+Rp(x.p)+' <span class="poprice">'+Rp(x.op)+'</span></div>'+
+      '<div class="pspecs">'+x.s.map(function(s){return'<span class="ptag">'+s+'</span>'}).join('')+'</div>'+
+      '<div class="prating">'+'★'.repeat(Math.floor(x.r))+'☆'.repeat(5-Math.floor(x.r))+' ('+x.r+')</div>'+
+      '<div class="pstock">✅ Stok: '+x.st+'</div>'+
+      '<div style="margin-top:9px"><button class="btn btn-p btn-sm btn-blk" onclick="event.stopPropagation();pilihProd({n:\''+x.n+'\',p:'+x.p+'})">Pilih untuk Kredit</button></div>'+
+    '</div>';
+  }).join('');
+}
+
+/* ---- PICK PRODUCT → OPEN KREDIT FORM ---- */
+function pilihProd(prod){
+  switchTab('credit');setBni('credit');
+  setTimeout(function(){
+    openM('mCredit');
+    document.getElementById('crProd').value=prod.n||prod.name||'';
+    document.getElementById('crPrice').value=prod.p||prod.price||0;
+    calcCr();
+  },120);
+  toast('"'+(prod.n||prod.name)+'" dipilih','info');
+}
+
+/* ---- AI PRODUCT SEARCH (via OpenRouter, with optional live web research) ---- */
+var aiSearching=false;
+function aiSearch(){
+  var q=document.getElementById('aiQ').value.trim();
+  if(!q)return;
+  var key=getAK();
+  if(!key){toast('Set API Key OpenRouter dulu di ⚙ Setting','err');return}
+  if(aiSearching)return;
+  aiSearching=true;
+  var online=document.getElementById('aiOnlineMode').checked;
+  document.getElementById('aiStat').innerHTML=online?'🌐 Meriset harga & model HP terkini di internet...':'🔄 Mencari dengan AI...';
+  document.getElementById('aiResSection').style.display='none';
+  saveHist(q);
+
+  var today=new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
+  var prompt='Tanggal hari ini: '+today+'. Kamu asisten toko kredit HP di Indonesia.'+
+    (online?' Gunakan hasil pencarian web untuk memastikan harga dan model HP yang kamu sebutkan adalah yang TERBARU/TERKINI di pasaran Indonesia saat ini, bukan dari ingatan lama.':'')+
+    ' Rekomendasikan 4-6 smartphone berdasarkan: "'+q+'". Jawab HANYA JSON array, tidak ada teks lain, tidak ada markdown. Format: [{"name":"Nama HP","brand":"Brand","price":2500000,"specs":["6.7 AMOLED","Helio G99","108MP"],"rating":4.5,"reason":"alasan singkat","source":"nama situs/toko jika dari web search, kosongkan jika tidak ada"}]. Harga dalam Rupiah integer, harga pasaran realistis saat ini.';
+
+  var modelToUse=online?(getModel().replace(/:online$/,'')+':online'):getModel();
+
+  fetch('https://openrouter.ai/api/v1/chat/completions',{
+    method:'POST',
+    headers:{
+      'Content-Type':'application/json',
+      'Authorization':'Bearer '+key,
+      'HTTP-Referer':window.location.href,
+      'X-Title':'Hermes AI Credit System'
+    },
+    body:JSON.stringify({model:modelToUse,messages:[{role:'user',content:prompt}]})
+  })
+  .then(function(r){return r.json()})
+  .then(function(data){
+    aiSearching=false;
+    if(data.error){
+      var msg=data.error.message||JSON.stringify(data.error);
+      if(online&&/online|plugin|not.*support/i.test(msg)){
+        document.getElementById('aiStat').innerHTML='⚠️ Model ini tidak mendukung riset online, mencoba tanpa riset...';
+        document.getElementById('aiOnlineMode').checked=false;
+        aiSearching=false;aiSearch();return;
+      }
+      document.getElementById('aiStat').innerHTML='❌ '+msg;return;
+    }
+    var txt=data.choices&&data.choices[0]&&data.choices[0].message?data.choices[0].message.content:'';
+    var citations=extractCitations(data);
+    try{
+      var clean=txt.replace(/```json|```/g,'').trim();
+      var jm=clean.match(/\[[\s\S]*\]/);
+      if(jm)clean=jm[0];
+      var prods=JSON.parse(clean);
+      document.getElementById('aiStat').innerHTML=(online?'🌐 ':'✅ ')+prods.length+' rekomendasi ditemukan'+(online?' (riset real-time)':'')+
+        (citations.length?'<br><span style="font-size:10px">Sumber: '+citations.slice(0,3).map(function(c){return c.title||c.url}).join(', ')+'</span>':'');
+      document.getElementById('aiBadge').style.display='inline-block';
+      document.getElementById('aiBadge').textContent=online?'🌐 OpenRouter + Web Search':'OpenRouter AI';
+      renderAiRes(prods,online);
+    }catch(e){document.getElementById('aiStat').innerHTML='❌ Format response tidak valid. Coba model lain di Setting.'}
+  })
+  .catch(function(e){
+    aiSearching=false;
+    document.getElementById('aiStat').innerHTML='❌ Gagal: '+e.message;
+  });
+}
+function extractCitations(data){
+  try{
+    var msg=data.choices[0].message;
+    if(msg.annotations)return msg.annotations.filter(function(a){return a.type==='url_citation'}).map(function(a){return{url:a.url_citation.url,title:a.url_citation.title}});
+    return [];
+  }catch(e){return []}
+}
+
+function renderAiRes(prods,online){
+  var g=document.getElementById('aiResGrid');
+  document.getElementById('aiResSection').style.display='block';
+  g.innerHTML=prods.map(function(p){
+    var pj=JSON.stringify({n:p.name||p.n,p:p.price||0}).replace(/"/g,'&quot;');
+    return '<div class="pc">'+
+      '<span class="pbdg pb-ai">'+(online?'🌐 Live':'AI Pick')+'</span>'+
+      '<div class="pbrand">'+(p.brand||'')+'</div>'+
+      '<div class="pname">'+(p.name||'')+'</div>'+
+      '<div class="pprice">'+Rp(p.price||0)+'</div>'+
+      '<div class="pspecs">'+(p.specs||[]).map(function(s){return'<span class="ptag">'+s+'</span>'}).join('')+'</div>'+
+      (p.rating?'<div class="prating">'+'★'.repeat(Math.floor(p.rating))+'☆'.repeat(5-Math.floor(p.rating))+' ('+p.rating+')</div>':'')+
+      (p.reason?'<div style="font-size:11px;color:var(--tx2);margin-top:4px;font-style:italic">'+p.reason+'</div>':'')+
+      (p.source?'<div style="font-size:10px;color:var(--a);margin-top:3px">📍 '+p.source+'</div>':'')+
+      '<div style="margin-top:9px"><button class="btn btn-p btn-sm btn-blk" onclick="pilihProd('+pj+')">Pilih untuk Kredit</button></div>'+
+    '</div>';
+  }).join('');
+}
+
+/* ---- SEARCH HISTORY ---- */
+function saveHist(q){
+  var h=gd(SK.hist);
+  h=h.filter(function(x){return x.q!==q});
+  h.unshift({q:q,dt:new Date().toISOString()});
+  if(h.length>12)h=h.slice(0,12);
+  sd(SK.hist,h);
+  renderHist();
+}
+function delHist(q){
+  var h=gd(SK.hist).filter(function(x){return x.q!==q});
+  sd(SK.hist,h);renderHist();
+}
+function renderHist(){
+  var h=gd(SK.hist);
+  var area=document.getElementById('histArea');
+  var chips=document.getElementById('histChips');
+  if(!h.length){area.style.display='none';return}
+  area.style.display='block';
+  chips.innerHTML=h.map(function(item){
+    var q=typeof item==='string'?item:item.q;
+    var qs=q.replace(/'/g,"\\'").replace(/"/g,'&quot;');
+    return '<span class="hist-chip">'+
+      '<span onclick="useHist(\''+qs+'\')">'+(q.length>22?q.substr(0,22)+'…':q)+'</span>'+
+      '<button class="hist-del" onclick="delHist(\''+qs+'\')">✕</button>'+
+    '</span>';
+  }).join('');
+}
+function useHist(q){
+  document.getElementById('aiQ').value=q;
+  aiSearch();
+}
+
+/* ---- CUSTOMERS ---- */
+function renderCust(){
+  var cs=gd(SK.c),sq=(document.getElementById('srcCust')||{}).value||'';sq=sq.toLowerCase();
+  var fl=cs.filter(function(c){return !sq||c.name.toLowerCase().includes(sq)||(c.ktp||'').includes(sq)||(c.phone||'').includes(sq)});
+  var tb=document.getElementById('tblCust'),em=document.getElementById('emCust');
+  if(!fl.length){tb.innerHTML='';em.style.display='block';return}
+  em.style.display='none';
+  tb.innerHTML=fl.map(function(c,i){
+    return '<tr><td>'+(i+1)+'</td><td><b>'+c.name+'</b></td><td>'+(c.phone||'-')+'</td>'+
+      '<td style="max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+(c.address||'-')+'</td>'+
+      '<td style="white-space:nowrap"><button class="btn btn-o btn-sm" onclick="editCust(\''+c.id+'\')">Edit</button> '+
+      '<button class="btn btn-err btn-sm" onclick="delCust(\''+c.id+'\')">Hapus</button></td></tr>';
+  }).join('');
+}
+function saveCust(){
+  var n=document.getElementById('cName').value.trim(),ph=document.getElementById('cPhone').value.trim(),ad=document.getElementById('cAddr').value.trim(),eid=document.getElementById('cEid').value;
+  if(!n||!ph||!ad){toast('Lengkapi nama, telepon & alamat','err');return}
+  var cs=gd(SK.c);
+  if(eid){var i=cs.findIndex(function(c){return c.id===eid});if(i>=0)cs[i]=Object.assign({},cs[i],{name:n,ktp:document.getElementById('cKtp').value.trim(),phone:ph,address:ad,birth:document.getElementById('cBirth').value,job:document.getElementById('cJob').value.trim(),income:document.getElementById('cInc').value});toast('Nasabah diperbarui','ok')}
+  else{cs.push({id:gid(),name:n,ktp:document.getElementById('cKtp').value.trim(),phone:ph,address:ad,birth:document.getElementById('cBirth').value,job:document.getElementById('cJob').value.trim(),income:document.getElementById('cInc').value,dt:new Date().toISOString()});toast('Nasabah ditambahkan ✅','ok')}
+  sd(SK.c,cs);closeM('mCust');resetCust();renderCust();
+}
+function editCust(id){
+  var c=gd(SK.c).find(function(x){return x.id===id});if(!c)return;
+  document.getElementById('cEid').value=c.id;document.getElementById('cName').value=c.name||'';document.getElementById('cKtp').value=c.ktp||'';document.getElementById('cPhone').value=c.phone||'';document.getElementById('cAddr').value=c.address||'';document.getElementById('cBirth').value=c.birth||'';document.getElementById('cJob').value=c.job||'';document.getElementById('cInc').value=c.income||'';
+  document.getElementById('mCustTitle').textContent='Edit Nasabah';
+  openM('mCust');
+}
+function delCust(id){if(!confirm('Hapus nasabah ini?'))return;sd(SK.c,gd(SK.c).filter(function(c){return c.id!==id}));sd(SK.cr,gd(SK.cr).filter(function(c){return c.cid!==id}));toast('Dihapus','warn');renderCust()}
+function resetCust(){['cEid','cName','cKtp','cPhone','cAddr','cBirth','cJob','cInc'].forEach(function(i){var el=document.getElementById(i);if(el)el.value=''});document.getElementById('mCustTitle').textContent='Tambah Nasabah'}
+
+/* ---- CREDITS ---- */
+function fillCrCust(){
+  document.getElementById('crCust').innerHTML='<option value="">-- Pilih Nasabah --</option>'+
+    gd(SK.c).map(function(c){return'<option value="'+c.id+'">'+c.name+' ('+c.phone+')</option>'}).join('');
+}
+function calcCr(){
+  var pr=Number(document.getElementById('crPrice').value)||0,dp=Number(document.getElementById('crDP').value)||0,rt=Number(document.getElementById('crRate').value)||0,tn=Number(document.getElementById('crTenor').value)||12;
+  var si=pr-dp,bu=si*(rt/100),tot=si+bu,an=tn?tot/tn:0;
+  document.getElementById('crCalc').innerHTML='Sisa Pokok: '+Rp(si)+' | Bunga '+rt+'%: '+Rp(Math.round(bu))+'<br>Total Pinjaman: <b>'+Rp(Math.round(tot))+'</b><br>Angsuran/bulan: <b style="color:var(--a)">'+Rp(Math.round(an))+'</b>';
+}
+['crPrice','crDP','crRate','crTenor'].forEach(function(id){document.addEventListener('input',function(e){if(e.target.id===id)calcCr()})});
+function srcCrProd(){
+  var q=document.getElementById('crSrc').value.toLowerCase(),r=document.getElementById('crProdRes');
+  if(q.length<2){r.style.display='none';return}
+  var m=LP.filter(function(x){return x.n.toLowerCase().includes(q)||x.b.toLowerCase().includes(q)});
+  if(!m.length){r.style.display='none';return}
+  r.style.display='block';
+  r.innerHTML=m.map(function(x){return'<div style="padding:8px 11px;cursor:pointer;border-bottom:1px solid var(--bdr);font-size:12px" onmousedown="pickCrProd('+x.id+')" ontouchstart="pickCrProd('+x.id+')"><b>'+x.n+'</b> — <span style="color:var(--pl)">'+Rp(x.p)+'</span></div>'}).join('');
+}
+function pickCrProd(id){
+  var x=LP.find(function(y){return y.id===id});if(!x)return;
+  document.getElementById('crProd').value=x.n;document.getElementById('crPrice').value=x.p;document.getElementById('crSrc').value=x.n;document.getElementById('crProdRes').style.display='none';calcCr();
+}
+function renderCr(){
+  var cr=gd(SK.cr),cu=gd(SK.c),tb=document.getElementById('tblCr'),em=document.getElementById('emCr');
+  if(!cr.length){tb.innerHTML='';em.style.display='block';return}
+  em.style.display='none';
+  tb.innerHTML=cr.map(function(c){
+    var u=cu.find(function(x){return x.id===c.cid});
+    var bu=(c.price-c.dp)*(c.rate/100),tot=(c.price-c.dp)+bu,si=Math.max(0,tot-(c.tp||0));
+    var sc=c.status==='lunas'?'sts-lunas':(c.status==='jatuh-tempo'?'sts-tempo':'sts-aktif');
+    var st=c.status==='lunas'?'Lunas':(c.status==='jatuh-tempo'?'Jatuh Tempo':'Aktif');
+    return '<tr><td><b>'+c.cn+'</b></td><td>'+(u?u.name:'-')+'</td>'+
+      '<td style="max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+c.prod+'</td>'+
+      '<td>'+Rp(c.price)+'</td>'+
+      '<td style="color:'+(si>0?'var(--err)':'var(--ok)')+'"><b>'+Rp(Math.round(si))+'</b></td>'+
+      '<td><span class="sts '+sc+'">'+st+'</span></td>'+
+      '<td style="white-space:nowrap">'+
+        '<button class="btn btn-a btn-sm" onclick="bayar(\''+c.id+'\')">💸</button> '+
+        '<button class="btn btn-o btn-sm" onclick="viewStrukKr(\''+c.id+'\')">🧾</button> '+
+        '<button class="btn btn-err btn-sm" onclick="delCr(\''+c.id+'\')">✕</button>'+
+      '</td></tr>';
+  }).join('');
+}
+function saveCr(){
+  var ci=document.getElementById('crCust').value,pr=document.getElementById('crProd').value.trim(),pri=Number(document.getElementById('crPrice').value)||0,dp=Number(document.getElementById('crDP').value)||0,rt=Number(document.getElementById('crRate').value)||0,tn=Number(document.getElementById('crTenor').value)||12,sd2=document.getElementById('crStart').value,nt=document.getElementById('crNote').value.trim(),eid=document.getElementById('crEid').value;
+  if(!ci||!pr||pri<=0){toast('Lengkapi nasabah, produk & harga!','err');return}
+  var crs=gd(SK.cr),obj;
+  if(eid){
+    var i=crs.findIndex(function(c){return c.id===eid});
+    if(i>=0){crs[i]=Object.assign({},crs[i],{cid:ci,prod:pr,price:pri,dp:dp,rate:rt,tenor:tn,startDate:sd2||crs[i].startDate,notes:nt});obj=crs[i]}
+    toast('Kredit diperbarui','ok');
+  }else{
+    obj={id:gid(),cn:gcrid(),cid:ci,prod:pr,price:pri,dp:dp,rate:rt,tenor:tn,startDate:sd2||tdy(),tp:0,status:'aktif',notes:nt,dt:new Date().toISOString()};
+    crs.push(obj);toast('Kredit dibuat 🎉','ok');
+  }
+  sd(SK.cr,crs);closeM('mCredit');resetCr();renderCr();renderDash();
+  if(obj)setTimeout(function(){showStrukKr(obj)},350);
+}
+function resetCr(){['crEid','crProd','crSrc','crNote'].forEach(function(i){var el=document.getElementById(i);if(el)el.value=''});document.getElementById('crCust').value='';document.getElementById('crPrice').value='';document.getElementById('crDP').value='';document.getElementById('crRate').value='10';document.getElementById('crTenor').value='12';document.getElementById('crStart').value=tdy();document.getElementById('crProdRes').style.display='none';document.getElementById('crCalc').innerHTML='Isi data untuk menghitung...';document.getElementById('mCrTitle').textContent='Buat Kredit Baru';document.getElementById('crEid').value=''}
+function bayar(id){
+  var c=gd(SK.cr).find(function(x){return x.id===id});if(!c)return;
+  var bu=(c.price-c.dp)*(c.rate/100),tot=(c.price-c.dp)+bu,an=tot/c.tenor,si=Math.max(0,tot-(c.tp||0));
+  var b=prompt('💸 Pembayaran Kredit '+c.cn+'\nAngsuran/bln: '+Rp(Math.round(an))+'\nSisa hutang: '+Rp(Math.round(si))+'\n\nJumlah bayar:',Math.round(an));
+  if(b===null)return;
+  var bn=Number(String(b).replace(/[^0-9]/g,''));if(isNaN(bn)||bn<=0){toast('Jumlah tidak valid','err');return}
+  var crs=gd(SK.cr),idx=crs.findIndex(function(x){return x.id===id});
+  crs[idx].tp=(crs[idx].tp||0)+bn;
+  if(crs[idx].tp>=tot)crs[idx].status='lunas';
+  sd(SK.cr,crs);
+  var trObj={id:gid(),crid:c.id,cid:c.cid,type:'pembayaran',amount:bn,dt:new Date().toISOString(),note:'Bayar '+c.cn};
+  var trs=gd(SK.tr);trs.push(trObj);sd(SK.tr,trs);
+  toast('Bayar '+Rp(bn)+' dicatat ✅','ok');renderCr();renderDash();
+  setTimeout(function(){showStrukTr(trObj)},200);
+}
+function delCr(id){if(!confirm('Hapus kredit ini?'))return;sd(SK.cr,gd(SK.cr).filter(function(c){return c.id!==id}));toast('Dihapus','warn');renderCr();renderDash()}
+function viewStrukKr(id){var c=gd(SK.cr).find(function(x){return x.id===id});if(c)showStrukKr(c)}
+
+/* ---- TRANSACTIONS ---- */
+function fillTrCr(){
+  document.getElementById('trCr').innerHTML='<option value="">-- Pilih Kredit --</option>'+
+    gd(SK.cr).filter(function(c){return c.status!=='lunas'}).map(function(c){var u=gd(SK.c).find(function(x){return x.id===c.cid});return'<option value="'+c.id+'">'+c.cn+' — '+(u?u.name:'-')+'</option>'}).join('');
+}
+function renderTr(){
+  var trs=gd(SK.tr),cu=gd(SK.c),cr=gd(SK.cr),tb=document.getElementById('tblTr'),em=document.getElementById('emTr');
+  var s=trs.slice().sort(function(a,b){return new Date(b.dt)-new Date(a.dt)});
+  if(!s.length){tb.innerHTML='';em.style.display='block';return}
+  em.style.display='none';
+  tb.innerHTML=s.map(function(t){
+    var u=cu.find(function(c){return c.id===t.cid});
+    var k=cr.find(function(c){return c.id===t.crid});
+    var clr=t.type==='pembayaran'?'var(--ok)':'var(--err)';
+    return '<tr><td style="white-space:nowrap">'+fmtDT(t.dt)+'</td>'+
+      '<td>'+(k?k.cn:'-')+'</td>'+
+      '<td>'+(u?u.name:'-')+'</td>'+
+      '<td style="color:'+clr+'">'+t.type+'</td>'+
+      '<td style="color:'+clr+';font-weight:700">'+(t.type==='pembayaran'?'-':'+')+''+Rp(t.amount)+'</td>'+
+      '<td>'+(t.note||'-')+'</td>'+
+      '<td style="white-space:nowrap">'+
+        '<button class="btn btn-o btn-sm" onclick="showStrukTr(gd(SK.tr).find(function(x){return x.id===\''+t.id+'\'}))">🧾</button> '+
+        '<button class="btn btn-err btn-sm" onclick="delTr(\''+t.id+'\')">✕</button>'+
+      '</td></tr>';
+  }).join('');
+}
+function saveTr(){
+  var ci=document.getElementById('trCr').value,tp=document.getElementById('trType').value,am=Number(document.getElementById('trAmt').value)||0,nt=document.getElementById('trNote').value.trim();
+  if(!ci||am<=0){toast('Pilih kredit & masukkan jumlah','err');return}
+  var c=gd(SK.cr).find(function(x){return x.id===ci});if(!c)return;
+  if(tp==='pembayaran'){
+    var bu=(c.price-c.dp)*(c.rate/100),tot=(c.price-c.dp)+bu;
+    var crs=gd(SK.cr),idx=crs.findIndex(function(x){return x.id===ci});
+    crs[idx].tp=(crs[idx].tp||0)+am;if(crs[idx].tp>=tot)crs[idx].status='lunas';
+    sd(SK.cr,crs);
+  }
+  var trObj={id:gid(),crid:ci,cid:c.cid,type:tp,amount:am,dt:new Date().toISOString(),note:nt};
+  var trs=gd(SK.tr);trs.push(trObj);sd(SK.tr,trs);
+  toast('Transaksi dicatat','ok');
+  closeM('mTrans');
+  document.getElementById('trCr').value='';document.getElementById('trAmt').value='';document.getElementById('trNote').value='';
+  renderTr();renderDash();
+  setTimeout(function(){showStrukTr(trObj)},300);
+}
+function delTr(id){if(!confirm('Hapus transaksi?'))return;sd(SK.tr,gd(SK.tr).filter(function(t){return t.id!==id}));toast('Dihapus','warn');renderTr()}
+
+/* ---- BILLING ---- */
+function renderBill(){
+  var cr=gd(SK.cr),cu=gd(SK.c),aktif=cr.filter(function(c){return c.status!=='lunas'});
+  var el=document.getElementById('billList'),em=document.getElementById('emBill');
+  if(!aktif.length){el.innerHTML='';em.style.display='block';return}
+  em.style.display='none';
+  el.innerHTML=aktif.map(function(c){
+    var u=cu.find(function(x){return x.id===c.cid});
+    var bu=(c.price-c.dp)*(c.rate/100),tot=(c.price-c.dp)+bu,an=tot/c.tenor,si=Math.max(0,tot-(c.tp||0));
+    var sd2=new Date(c.startDate),dd=new Date(sd2);dd.setMonth(dd.getMonth()+c.tenor);
+    return '<div class="bc"><div class="bc-inf">'+
+      '<div class="bc-nm">'+(u?u.name:'?')+'</div>'+
+      '<div class="bc-dt">'+c.cn+' | '+c.prod+'</div>'+
+      '<div class="bc-dt">Sisa: <b style="color:var(--err)">'+Rp(Math.round(si))+'</b> | Angsuran: '+Rp(Math.round(an))+'</div>'+
+      '<div class="bc-dt">Tempo: '+fmtD(dd)+'</div>'+
+      '</div><button class="btn btn-wa btn-sm" onclick="kirimWa(\''+c.id+'\')">📲 WA</button></div>';
+  }).join('');
+}
+function kirimWa(cid){
+  var c=gd(SK.cr).find(function(x){return x.id===cid});if(!c)return;
+  var u=gd(SK.c).find(function(x){return x.id===c.cid});
+  var tpl=document.getElementById('billTpl').value;
+  var bu=(c.price-c.dp)*(c.rate/100),tot=(c.price-c.dp)+bu,si=Math.max(0,tot-(c.tp||0));
+  var sd2=new Date(c.startDate),dd=new Date(sd2);dd.setMonth(dd.getMonth()+c.tenor);
+  var msg=tpl.replace(/\{\{NAMA\}\}/g,u?u.name:'-').replace(/\{\{NO_KREDIT\}\}/g,c.cn).replace(/\{\{PRODUK\}\}/g,c.prod).replace(/\{\{SISA\}\}/g,Rp(Math.round(si))).replace(/\{\{TANGGAL_TEMPO\}\}/g,fmtD(dd)).replace(/\{\{NAMA_PENGIRIM\}\}/g,document.getElementById('billSender').value).replace(/\{\{NAMA_TOKO\}\}/g,document.getElementById('billStore').value);
+  var ph=u?(u.phone||'').replace(/[^0-9]/g,''):'';if(ph.startsWith('0'))ph='62'+ph.slice(1);
+  window.open('https://wa.me/'+(ph||'')+'?text='+encodeURIComponent(msg),'_blank');
+}
+function kirimSemua(){
+  var cr=gd(SK.cr).filter(function(c){return c.status!=='lunas'});
+  if(!cr.length){toast('Tidak ada tagihan aktif','info');return}
+  cr.forEach(function(c,i){setTimeout(function(){kirimWa(c.id)},i*600)});
+}
+
+/* ---- DASHBOARD ---- */
+function renderDash(){
+  var cu=gd(SK.c),cr=gd(SK.cr),trs=gd(SK.tr);
+  document.getElementById('stC').textContent=cu.length;
+  var ac=cr.filter(function(c){return c.status!=='lunas'}),at=ac.reduce(function(s,c){var bu=(c.price-c.dp)*(c.rate/100);return s+Math.max(0,(c.price-c.dp)+bu-(c.tp||0))},0);
+  document.getElementById('stA').textContent=ac.length;document.getElementById('stAv').textContent=Rp(Math.round(at));
+  var lc=cr.filter(function(c){return c.status==='lunas'}),lt=lc.reduce(function(s,c){return s+c.price},0);
+  document.getElementById('stL').textContent=lc.length;document.getElementById('stLv').textContent=Rp(lt);
+  var ds=[];cr.forEach(function(c){if(c.status==='lunas')return;var d2=new Date(c.startDate),dd=new Date(d2);dd.setMonth(dd.getMonth()+c.tenor);var dl=Math.ceil((dd-new Date())/864e5);if(dl<=7)ds.push({c:c,dl:dl,dd:dd})});
+  var dt2=ds.reduce(function(s,d){var b=(d.c.price-d.c.dp)*(d.c.rate/100);return s+Math.max(0,(d.c.price-d.c.dp)+b-(d.c.tp||0))},0);
+  document.getElementById('stJ').textContent=ds.length;document.getElementById('stJv').textContent=Rp(Math.round(dt2));
+  document.getElementById('stB').textContent=ac.length;document.getElementById('stBv').textContent=Rp(Math.round(at));
+  var rec=trs.slice().sort(function(a,b){return new Date(b.dt)-new Date(a.dt)}).slice(0,8);
+  var tb=document.getElementById('tblRec'),em=document.getElementById('emRec');
+  if(!rec.length){tb.innerHTML='';em.style.display='block'}
+  else{em.style.display='none';tb.innerHTML=rec.map(function(t){var u=cu.find(function(c){return c.id===t.cid});var clr=t.type==='pembayaran'?'var(--ok)':'var(--err)';return'<tr><td style="white-space:nowrap">'+fmtDT(t.dt)+'</td><td>'+(u?u.name:'-')+'</td><td style="color:'+clr+'">'+t.type+'</td><td style="color:'+clr+';font-weight:700">'+(t.type==='pembayaran'?'-':'+')+Rp(t.amount)+'</td></tr>'}).join('')}
+  var tb2=document.getElementById('tblDue'),em2=document.getElementById('emDue');
+  if(!ds.length){tb2.innerHTML='';em2.style.display='block'}
+  else{em2.style.display='none';tb2.innerHTML=ds.map(function(d){var u=cu.find(function(c){return c.id===d.c.cid});var bu=(d.c.price-d.c.dp)*(d.c.rate/100),an=((d.c.price-d.c.dp)+bu)/d.c.tenor;var urg=d.dl<=2?'color:var(--err);font-weight:700':'';return'<tr><td style="'+urg+'">'+(u?u.name:'-')+'</td><td>'+d.c.cn+'</td><td style="'+urg+'">'+fmtD(d.dd)+'</td><td>'+Rp(Math.round(an))+'</td><td><button class="btn btn-wa btn-sm" onclick="kirimWa(\''+d.c.id+'\')">WA</button></td></tr>'}).join('')}
+}
+
+/* ---- STRUK (Receipt) ---- */
+var curStrukWa='';
+function showStrukKr(c){
+  var cu=gd(SK.c).find(function(x){return x.id===c.cid});
+  var s=gs();
+  var bu=(c.price-c.dp)*(c.rate/100),tot=(c.price-c.dp)+bu,an=tot/c.tenor;
+  document.getElementById('skNamaToko').textContent=s.storeName||'TOKO KREDIT';
+  document.getElementById('skAlamat').textContent=s.storeAddress||'';
+  document.getElementById('skTelp').textContent=s.storePhone?'☎ '+s.storePhone:'';
+  document.getElementById('skJenis').textContent='STRUK KREDIT';
+  document.getElementById('skNomor').textContent=c.cn;
+  document.getElementById('skTgl').textContent=fmtDT(c.dt||c.startDate);
+  document.getElementById('skNasabah').textContent=cu?cu.name:'-';
+  document.getElementById('skHp').textContent=cu?cu.phone||'-':'-';
+  document.getElementById('skDetail').innerHTML=
+    '<hr class="sk-sep">'+
+    '<div class="sk-row"><span>Produk</span><span style="font-weight:700">'+c.prod+'</span></div>'+
+    '<div class="sk-row"><span>Harga Barang</span><span>'+Rp(c.price)+'</span></div>'+
+    '<div class="sk-row"><span>Uang Muka (DP)</span><span>'+Rp(c.dp)+'</span></div>'+
+    '<div class="sk-row"><span>Sisa Pokok</span><span>'+Rp(c.price-c.dp)+'</span></div>'+
+    '<div class="sk-row"><span>Bunga ('+c.rate+'%)</span><span>'+Rp(Math.round(bu))+'</span></div>'+
+    '<div class="sk-row"><span>Tenor</span><span>'+c.tenor+' bulan</span></div>'+
+    '<div class="sk-row"><span>Tgl Mulai</span><span>'+fmtD(c.startDate)+'</span></div>';
+  document.getElementById('skTotalLbl').textContent='TOTAL PINJAMAN';
+  document.getElementById('skTotal').textContent=Rp(Math.round(tot));
+  document.getElementById('skSisa').innerHTML='<div class="sk-row b"><span>Angsuran/Bulan</span><span style="color:var(--p)">'+Rp(Math.round(an))+'</span></div>';
+  document.getElementById('skFoot').textContent='Tanda Tangan Nasabah:\n\n___________________________\n\nTerima kasih atas kepercayaan Anda 🙏';
+  curStrukWa='*STRUK KREDIT — '+c.cn+'*\n'+(s.storeName||'Toko Kredit')+'\n'+(s.storePhone?'☎ '+s.storePhone:'')+'\n\n'+
+    'Nasabah: '+(cu?cu.name:'-')+'\nNo. HP: '+(cu?cu.phone||'-':'-')+'\nProduk: '+c.prod+
+    '\nHarga: '+Rp(c.price)+'\nDP: '+Rp(c.dp)+'\nBunga: '+c.rate+'%\nTenor: '+c.tenor+' bln'+
+    '\nAngsuran/bln: '+Rp(Math.round(an))+'\nTotal: '+Rp(Math.round(tot))+
+    '\n\nTgl: '+fmtDT(c.dt||c.startDate);
+  document.getElementById('skBg').classList.add('open');
+}
+function showStrukTr(tr){
+  if(!tr){toast('Data struk tidak ditemukan','err');return}
+  var c=gd(SK.cr).find(function(x){return x.id===tr.crid});
+  var cu=gd(SK.c).find(function(x){return x.id===tr.cid});
+  var s=gs();
+  document.getElementById('skNamaToko').textContent=s.storeName||'TOKO KREDIT';
+  document.getElementById('skAlamat').textContent=s.storeAddress||'';
+  document.getElementById('skTelp').textContent=s.storePhone?'☎ '+s.storePhone:'';
+  document.getElementById('skJenis').textContent=tr.type==='pembayaran'?'STRUK PEMBAYARAN':'STRUK TRANSAKSI';
+  document.getElementById('skNomor').textContent=c?c.cn:'';
+  document.getElementById('skTgl').textContent=fmtDT(tr.dt);
+  document.getElementById('skNasabah').textContent=cu?cu.name:'-';
+  document.getElementById('skHp').textContent=cu?cu.phone||'-':'-';
+  var det='<hr class="sk-sep">';
+  var sisa2=0;
+  if(c){
+    var bu=(c.price-c.dp)*(c.rate/100),tot2=(c.price-c.dp)+bu,an2=tot2/c.tenor;
+    sisa2=Math.max(0,tot2-(c.tp||0));
+    det+='<div class="sk-row"><span>Produk</span><span>'+c.prod+'</span></div>'+
+      '<div class="sk-row"><span>Angsuran/bln</span><span>'+Rp(Math.round(an2))+'</span></div>';
+    document.getElementById('skSisa').innerHTML='<div class="sk-row b"><span>Sisa Hutang</span><span style="color:var(--err)">'+Rp(Math.round(sisa2))+'</span></div>';
+  }else{document.getElementById('skSisa').innerHTML=''}
+  det+='<div class="sk-row"><span>Keterangan</span><span>'+(tr.note||'-')+'</span></div>';
+  document.getElementById('skDetail').innerHTML=det;
+  document.getElementById('skTotalLbl').textContent=tr.type==='pembayaran'?'JUMLAH BAYAR':'JUMLAH';
+  document.getElementById('skTotal').textContent=Rp(tr.amount);
+  document.getElementById('skFoot').textContent='Simpan struk ini sebagai bukti pembayaran.';
+  curStrukWa='*'+(tr.type==='pembayaran'?'STRUK PEMBAYARAN':'STRUK TRANSAKSI')+(c?' — '+c.cn:'')+'*\n'+
+    (s.storeName||'Toko Kredit')+'\n\n'+
+    'Nasabah: '+(cu?cu.name:'-')+'\nNo. HP: '+(cu?cu.phone||'-':'-')+'\n'+
+    (c?'Produk: '+c.prod+'\n':'')+
+    'Jumlah Bayar: '+Rp(tr.amount)+'\n'+
+    (sisa2>0?'Sisa Hutang: '+Rp(Math.round(sisa2))+'\n':'')+
+    'Keterangan: '+(tr.note||'-')+'\nTanggal: '+fmtDT(tr.dt);
+  document.getElementById('skBg').classList.add('open');
+}
+function closeStruk(){document.getElementById('skBg').classList.remove('open')}
+function printStruk(){
+  var w=window.open('','_blank','width=400,height=600');
+  w.document.write('<html><head><title>Struk</title><style>body{font-family:Courier New,monospace;font-size:12px;margin:0;padding:8px}hr{border:1px dashed #ccc;margin:8px 0}.row{display:flex;justify-content:space-between;padding:2px 0}.hdr{background:linear-gradient(135deg,#6C5CE7,#00CEC9);color:#fff;padding:14px;text-align:center;border-radius:8px 8px 0 0}.total{font-weight:900;font-size:15px;border-top:2px solid #333;padding-top:6px;margin-top:4px}</style></head><body>');
+  w.document.write(document.getElementById('skContent').innerHTML.replace(/class="sk-hdr"/,'class="hdr"').replace(/class="sk-sep"/g,'').replace(/class="sk-row"/g,'class="row"').replace(/class="sk-row total"/g,'class="row total"').replace(/class="sk-row b"/g,'class="row"').replace(/class="sk-bdy"/g,'').replace(/class="sk-foot"/g,'style="text-align:center;font-size:11px;white-space:pre-line"').replace(/<div class="sk-acts">[\s\S]*?<\/div>/,''));
+  w.document.write('</body></html>');w.document.close();
+  setTimeout(function(){w.print()},500);
+}
+function waStruk(){
+  var ph='';
+  var cu=document.getElementById('skNasabah');if(cu){var n=cu.textContent;var cus=gd(SK.c).find(function(x){return x.name===n});if(cus&&cus.phone){ph=cus.phone.replace(/[^0-9]/g,'');if(ph.startsWith('0'))ph='62'+ph.slice(1)}}
+  window.open('https://wa.me/'+(ph||'')+'?text='+encodeURIComponent(curStrukWa),'_blank');
+}
+
+/* ---- CHATBOT (dengan Memory persisten + Riset Online) ---- */
+var cbOpen=false;
+var MAX_MEMORY_TURNS=20; // simpan 20 pasang pesan terakhir (user+bot)
+
+function toggleCbot(){
+  cbOpen=!cbOpen;
+  document.getElementById('cwin').classList.toggle('open',cbOpen);
+  if(cbOpen){initChat();setTimeout(function(){document.getElementById('cInp').focus()},100)}
+}
+function initChat(){
+  var m=document.getElementById('cMsgs');
+  if(m.children.length)return; // already rendered this session
+  var hist=gd(SK.chat);
+  if(hist.length){
+    // restore previous conversation from memory
+    hist.forEach(function(item){
+      if(item.role==='user')addUser(item.content,item.dt);
+      else addBot(item.content.replace(/\n/g,'<br>'),item.dt);
+    });
+    document.getElementById('memBadge').textContent='· 💾 '+hist.length+' pesan diingat';
+  }else{
+    addBot('Halo! Saya Hermes AI 🤖\nKetik <b>"help"</b> untuk lihat semua fitur.\n💾 Saya akan mengingat percakapan kita.');
+  }
+}
+function addBot(t,dt){
+  var m=document.getElementById('cMsgs');
+  var d=document.createElement('div');d.className='cmsg bot';
+  var time=dt?new Date(dt):new Date();
+  d.innerHTML=t+'<div class="cmsg-t">'+time.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})+'</div>';
+  m.appendChild(d);m.scrollTop=m.scrollHeight;
+}
+function addUser(t,dt){
+  var m=document.getElementById('cMsgs');
+  var d=document.createElement('div');d.className='cmsg user';
+  var time=dt?new Date(dt):new Date();
+  d.innerHTML=t+'<div class="cmsg-t">'+time.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})+'</div>';
+  m.appendChild(d);m.scrollTop=m.scrollHeight;
+}
+function saveToMemory(role,content){
+  var hist=gd(SK.chat);
+  hist.push({role:role,content:content,dt:new Date().toISOString()});
+  if(hist.length>MAX_MEMORY_TURNS*2)hist=hist.slice(hist.length-MAX_MEMORY_TURNS*2);
+  sd(SK.chat,hist);
+  var badge=document.getElementById('memBadge');if(badge)badge.textContent='· 💾 '+hist.length+' pesan diingat';
+}
+function clearChatMemory(){
+  if(!confirm('Hapus seluruh riwayat percakapan dengan Hermes AI?'))return;
+  sd(SK.chat,[]);
+  document.getElementById('cMsgs').innerHTML='';
+  document.getElementById('memBadge').textContent='· 💾 Memory';
+  addBot('Riwayat percakapan dihapus 🗑\nMulai obrolan baru!');
+  toast('Memory chat dihapus','ok');
+}
+
+var cbSearching=false;
+/* ================================================================
+   TOOL-CALLING SYSTEM — AI bisa panggil fungsi nyata di app
+   ================================================================ */
+
+/* ---- TOOL DEFINITIONS (format OpenAI-compatible, didukung OpenRouter) ---- */
+var AI_TOOLS=[
+  {
+    type:'function',
+    function:{
+      name:'cari_harga_hp_online',
+      description:'Cari harga dan spesifikasi HP/smartphone TERKINI/TERBARU di pasaran Indonesia lewat internet. Gunakan ini setiap kali user tanya harga HP, model HP baru, atau perbandingan harga — JANGAN menjawab dari ingatan lama.',
+      parameters:{
+        type:'object',
+        properties:{
+          query:{type:'string',description:'Nama HP atau kriteria pencarian, contoh: "Samsung Galaxy A16 5G harga terbaru" atau "HP gaming dibawah 3 juta 2026"'}
+        },
+        required:['query']
+      }
+    }
+  },
+  {
+    type:'function',
+    function:{
+      name:'cek_data_nasabah',
+      description:'Cari data nasabah yang terdaftar di sistem berdasarkan nama atau nomor telepon. Termasuk status kreditnya jika ada.',
+      parameters:{
+        type:'object',
+        properties:{
+          nama:{type:'string',description:'Nama lengkap atau sebagian nama nasabah yang dicari'}
+        },
+        required:['nama']
+      }
+    }
+  },
+  {
+    type:'function',
+    function:{
+      name:'cek_statistik_kredit',
+      description:'Ambil ringkasan statistik toko: total nasabah, jumlah kredit aktif, lunas, dan jatuh tempo beserta nilai rupiahnya. Gunakan saat user tanya kondisi bisnis/toko secara umum.',
+      parameters:{type:'object',properties:{}}
+    }
+  },
+  {
+    type:'function',
+    function:{
+      name:'hitung_simulasi_kredit',
+      description:'Hitung simulasi angsuran kredit: sisa pokok, bunga, total pinjaman, dan angsuran per bulan berdasarkan harga barang, DP, bunga %, dan tenor bulan.',
+      parameters:{
+        type:'object',
+        properties:{
+          harga:{type:'number',description:'Harga barang dalam Rupiah'},
+          dp:{type:'number',description:'Uang muka/DP dalam Rupiah, default 0'},
+          bunga_persen:{type:'number',description:'Bunga flat dalam persen, default 10'},
+          tenor_bulan:{type:'number',description:'Lama cicilan dalam bulan, contoh 12'}
+        },
+        required:['harga','tenor_bulan']
+      }
+    }
+  },
+  {
+    type:'function',
+    function:{
+      name:'simpan_catatan_penting',
+      description:'Simpan catatan/fakta penting dari percakapan ini ke memory permanen, misalnya preferensi nasabah, catatan follow-up, atau info yang perlu diingat di percakapan berikutnya. Gunakan saat user secara eksplisit minta diingat, atau saat muncul info penting yang relevan untuk masa depan.',
+      parameters:{
+        type:'object',
+        properties:{
+          catatan:{type:'string',description:'Isi catatan singkat yang harus diingat'}
+        },
+        required:['catatan']
+      }
+    }
+  }
+];
+
+/* ---- TOOL EXECUTOR: jalankan fungsi nyata, kembalikan hasil sebagai string ---- */
+function executeAiTool(name,args){
+  try{
+    if(name==='cek_data_nasabah'){
+      var q=(args.nama||'').toLowerCase();
+      var cs=gd(SK.c).filter(function(c){return c.name.toLowerCase().includes(q)||(c.phone||'').includes(q)});
+      if(!cs.length)return JSON.stringify({found:false,message:'Tidak ada nasabah dengan nama/nomor "'+args.nama+'"'});
+      var crs=gd(SK.cr);
+      var result=cs.slice(0,5).map(function(c){
+        var creds=crs.filter(function(k){return k.cid===c.id});
+        return {
+          nama:c.name,telepon:c.phone,alamat:c.address,pekerjaan:c.job||'-',
+          jumlah_kredit:creds.length,
+          kredit:creds.map(function(k){
+            var bu=(k.price-k.dp)*(k.rate/100),tot=(k.price-k.dp)+bu,si=Math.max(0,tot-(k.tp||0));
+            return {no_kredit:k.cn,produk:k.prod,status:k.status,sisa_hutang:Math.round(si)};
+          })
+        };
+      });
+      return JSON.stringify({found:true,data:result});
+    }
+    if(name==='cek_statistik_kredit'){
+      var cu=gd(SK.c),cr=gd(SK.cr);
+      var ac=cr.filter(function(c){return c.status!=='lunas'});
+      var lc=cr.filter(function(c){return c.status==='lunas'});
+      var at=ac.reduce(function(s,c){var bu=(c.price-c.dp)*(c.rate/100);return s+Math.max(0,(c.price-c.dp)+bu-(c.tp||0))},0);
+      var ds=[];cr.forEach(function(c){if(c.status==='lunas')return;var d2=new Date(c.startDate),dd=new Date(d2);dd.setMonth(dd.getMonth()+c.tenor);var dl=Math.ceil((dd-new Date())/864e5);if(dl<=7)ds.push(c)});
+      return JSON.stringify({
+        total_nasabah:cu.length,
+        kredit_aktif:ac.length,
+        nilai_kredit_aktif:Math.round(at),
+        kredit_lunas:lc.length,
+        kredit_jatuh_tempo_7hari:ds.length,
+        nama_toko:gs().storeName
+      });
+    }
+    if(name==='hitung_simulasi_kredit'){
+      var harga=Number(args.harga)||0,dp=Number(args.dp)||0,rt=(args.bunga_persen!==undefined?Number(args.bunga_persen):10),tn=Number(args.tenor_bulan)||12;
+      var si=harga-dp,bu=si*(rt/100),tot=si+bu,an=tn?tot/tn:0;
+      return JSON.stringify({
+        harga_barang:harga,dp:dp,sisa_pokok:si,bunga_persen:rt,bunga_rupiah:Math.round(bu),
+        total_pinjaman:Math.round(tot),tenor_bulan:tn,angsuran_per_bulan:Math.round(an)
+      });
+    }
+    if(name==='simpan_catatan_penting'){
+      var notes=gd(SK.notes);
+      var noteObj={catatan:args.catatan,dt:new Date().toISOString()};
+      notes.push(noteObj);
+      sd(SK.notes,notes);
+      return JSON.stringify({saved:true,message:'Catatan tersimpan: '+args.catatan});
+    }
+    if(name==='cari_harga_hp_online'){
+      // Tool ini ditangani khusus: memicu request susulan dengan model :online
+      // Hasil sebenarnya datang dari web search plugin OpenRouter pada call berikutnya.
+      return JSON.stringify({note:'Gunakan hasil pencarian web yang sudah disediakan untuk query: "'+args.query+'". Jawab dengan harga dan model HP terkini beserta sumber.'});
+    }
+    return JSON.stringify({error:'Tool tidak dikenal: '+name});
+  }catch(e){
+    return JSON.stringify({error:'Gagal menjalankan tool: '+e.message});
+  }
+}
+
+/* ---- AGENTIC CHAT LOOP: kirim pesan, proses tool calls, ulang sampai dapat jawaban final ---- */
+var cbSearching=false;
+function sendChat(){
+  var inp=document.getElementById('cInp'),t=inp.value.trim();if(!t)return;
+  addUser(t);inp.value='';
+  saveToMemory('user',t);
+  var key=getAK();
+  var online=document.getElementById('onlineMode').checked;
+  if(!key||cbSearching){
+    setTimeout(function(){var r=localChat(t);addBot(r);saveToMemory('assistant',r)},500+Math.random()*500);
+    return;
+  }
+  cbSearching=true;
+  var m=document.getElementById('cMsgs');
+  var typingEl=document.createElement('div');typingEl.className='cmsg bot';
+  typingEl.innerHTML='<div class="tydots"><div class="tyd"></div><div class="tyd"></div><div class="tyd"></div></div>';
+  m.appendChild(typingEl);m.scrollTop=m.scrollHeight;
+
+  var cu=gd(SK.c),cr=gd(SK.cr);
+  var today=new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
+  var ctx='Tanggal hari ini: '+today+'. Kamu adalah Hermes AI, asisten toko kredit HP di Indonesia dengan MEMORY — kamu mengingat seluruh percakapan sebelumnya dengan pengguna ini.'+
+    ' Kamu punya beberapa TOOL/fungsi yang bisa dipanggil untuk mendapat data akurat: cari_harga_hp_online (riset harga HP terkini di internet), cek_data_nasabah, cek_statistik_kredit, hitung_simulasi_kredit, simpan_catatan_penting.'+
+    ' SELALU panggil tool yang relevan daripada menjawab dari ingatan — terutama untuk harga HP (selalu berubah) dan data nasabah/kredit (data nyata ada di tool, bukan di ingatanmu).'+
+    ' Setelah dapat hasil tool, rangkum jawabannya secara natural dan ramah dalam Bahasa Indonesia, singkat dan jelas.';
+
+  var hist=gd(SK.chat);
+  var msgs=[{role:'system',content:ctx}];
+  hist.slice(-(MAX_MEMORY_TURNS*2)).forEach(function(item){
+    if(item.role==='user'||item.role==='assistant')msgs.push({role:item.role,content:item.content});
+  });
+
+  runAgenticTurn(msgs,key,online,typingEl,0);
+}
+
+function runAgenticTurn(msgs,key,online,typingEl,depth){
+  if(depth>4){ // safety: max 4 tool round-trips
+    typingEl.remove();cbSearching=false;
+    addBot('⚠️ Terlalu banyak langkah tool, coba pertanyaan lebih sederhana.');
+    return;
+  }
+  // Decide if this round should use :online (web search) — only first call, only if relevant tool likely needed
+  var useOnlineThisRound=online&&depth===0;
+  var modelToUse=useOnlineThisRound?(getModel().replace(/:online$/,'')+':online'):getModel();
+
+  fetch('https://openrouter.ai/api/v1/chat/completions',{
+    method:'POST',
+    headers:{
+      'Content-Type':'application/json',
+      'Authorization':'Bearer '+key,
+      'HTTP-Referer':window.location.href,
+      'X-Title':'Hermes AI Credit System'
+    },
+    body:JSON.stringify({model:modelToUse,messages:msgs,tools:AI_TOOLS,tool_choice:'auto'})
+  })
+  .then(function(r){return r.json()})
+  .then(function(data){
+    if(data.error){
+      var msg=data.error.message||JSON.stringify(data.error);
+      if(useOnlineThisRound&&/online|plugin|not.*support|tool/i.test(msg)){
+        // Retry without :online if combo not supported
+        toast('Mode online+tools tidak didukung model ini, mencoba tanpa riset online...','warn');
+        runAgenticTurn(msgs,key,false,typingEl,depth);
+        return;
+      }
+      typingEl.remove();cbSearching=false;
+      addBot('❌ '+msg);
+      return;
+    }
+    var choice=data.choices&&data.choices[0];
+    var msg=choice&&choice.message;
+    if(!msg){typingEl.remove();cbSearching=false;addBot('❌ Tidak ada respons dari AI');return}
+
+    var toolCalls=msg.tool_calls;
+    if(toolCalls&&toolCalls.length){
+      // Show what AI is doing
+      var toolLabels=toolCalls.map(function(tc){return toolNameLabel(tc.function.name)}).join(', ');
+      typingEl.innerHTML='<div class="tydots"><div class="tyd"></div><div class="tyd"></div><div class="tyd"></div></div><div style="font-size:10px;color:var(--a);padding:0 4px 4px">🔧 '+toolLabels+'...</div>';
+      document.getElementById('cMsgs').scrollTop=document.getElementById('cMsgs').scrollHeight;
+
+      // Append assistant message with tool_calls to history
+      msgs.push(msg);
+      // Execute each tool call and append tool result messages
+      toolCalls.forEach(function(tc){
+        var args={};
+        try{args=JSON.parse(tc.function.arguments||'{}')}catch(e){}
+        var result=executeAiTool(tc.function.name,args);
+        msgs.push({role:'tool',tool_call_id:tc.id,content:result});
+      });
+      // Continue loop — let AI process tool results
+      runAgenticTurn(msgs,key,online,typingEl,depth+1);
+      return;
+    }
+
+    // Final answer (no more tool calls)
+    typingEl.remove();cbSearching=false;
+    var txt=msg.content||'';
+    var citations=extractCitations(data);
+    var html=txt.replace(/\n/g,'<br>');
+    if(citations.length)html+='<div style="font-size:10px;color:var(--a);margin-top:5px">🌐 Sumber: '+citations.slice(0,3).map(function(c){return c.title||c.url}).join(', ')+'</div>';
+    addBot(html);
+    saveToMemory('assistant',txt);
+  })
+  .catch(function(e){
+    typingEl.remove();cbSearching=false;
+    addBot('❌ Gagal: '+e.message);
+  });
+}
+
+function toolNameLabel(name){
+  var labels={
+    cari_harga_hp_online:'🌐 Meriset harga HP online',
+    cek_data_nasabah:'👥 Mengecek data nasabah',
+    cek_statistik_kredit:'📊 Mengambil statistik',
+    hitung_simulasi_kredit:'🧮 Menghitung simulasi kredit',
+    simpan_catatan_penting:'📝 Menyimpan catatan'
+  };
+  return labels[name]||('🔧 '+name);
+}
+
+function qrChat(t){document.getElementById('cInp').value=t;sendChat()}
+function localChat(t){
+  var l=t.toLowerCase();
+  if(/^(hi|hai|halo|hello)/.test(l))return 'Halo! 😊 Ketik <b>"help"</b> untuk lihat fitur.';
+  if(/help|bantuan|fitur/.test(l))return 'Fitur Hermes AI:<br>1. <b>Cari HP</b> — tab Produk<br>2. <b>Statistik</b> — ketik "statistik"<br>3. <b>Kredit</b> — tab Kredit<br>4. <b>Penagihan WA</b> — tab Tagih<br>💡 Set API Key OpenRouter di Setting untuk aktifkan AI dengan tool: riset harga online, cek nasabah, simulasi kredit & memory!';
+  if(/statistik|total|data/.test(l)){var cd=gd(SK.c).length,cr=gd(SK.cr),ac=cr.filter(function(c){return c.status!=='lunas'}).length,lc=cr.filter(function(c){return c.status==='lunas'}).length;return '📊 Statistik:<br>Nasabah: <b>'+cd+'</b><br>Kredit Aktif: <b>'+ac+'</b><br>Kredit Lunas: <b>'+lc+'</b>';}
+  if(/kredit|cicilan/.test(l))return '💰 Buat kredit: daftar nasabah dulu → tab Kredit → Buat Kredit → isi data → Simpan & Cetak Struk.';
+  if(/tagih|wa|whatsapp/.test(l))return '📧 Penagihan WA: tab Tagih → pilih nasabah → tap 📲 WA → WhatsApp terbuka otomatis.';
+  if(/install|pwa/.test(l))return '📱 Install app: tap banner install di atas, atau menu browser → Add to Home Screen!';
+  if(/api|key/.test(l))return '🔑 Set API Key OpenRouter di ⚙ Setting untuk aktifkan pencarian AI & chatbot yang lebih pintar!';
+  return 'Ketik <b>"help"</b> untuk lihat semua fitur. 💡 Set API Key OpenRouter di Setting untuk chatbot AI!';
+}
+
+/* ---- SETTINGS / API KEY (OpenRouter) ---- */
+function loadSettings(){
+  var s=gs(),ak=getAK();
+  document.getElementById('setName').value=s.storeName||'';
+  document.getElementById('setAddr').value=s.storeAddress||'';
+  document.getElementById('setPhone').value=s.storePhone||'';
+  document.getElementById('setRate').value=s.interestRate||10;
+  document.getElementById('billSender').value=s.senderName||'Admin';
+  document.getElementById('billStore').value=s.storeName||'Toko Kredit';
+  if(s.bt)document.getElementById('billTpl').value=s.bt;
+  if(ak)document.getElementById('akInp').value=ak;
+  document.getElementById('akModel').value=getModel();
+  renderNotes();
+}
+function renderNotes(){
+  var notes=gd(SK.notes).slice().reverse();
+  var el=document.getElementById('notesList'),em=document.getElementById('emNotes');
+  if(!notes.length){el.innerHTML='';em.style.display='block';return}
+  em.style.display='none';
+  el.innerHTML=notes.map(function(n,i){
+    var realIdx=gd(SK.notes).length-1-i;
+    return '<div style="background:var(--bgi);border:1px solid var(--bdr);border-radius:8px;padding:9px 11px;margin-bottom:7px;display:flex;justify-content:space-between;gap:8px;align-items:flex-start">'+
+      '<div style="flex:1"><div style="font-size:12px;color:var(--tx)">'+n.catatan+'</div><div style="font-size:10px;color:var(--tx2);margin-top:3px">'+fmtDT(n.dt)+'</div></div>'+
+      '<button class="hist-del" style="font-size:14px" onclick="delNote('+realIdx+')">✕</button>'+
+    '</div>';
+  }).join('');
+}
+function delNote(idx){
+  var notes=gd(SK.notes);notes.splice(idx,1);sd(SK.notes,notes);renderNotes();toast('Catatan dihapus','warn');
+}
+function saveSettings(){
+  var s={storeName:document.getElementById('setName').value.trim(),storeAddress:document.getElementById('setAddr').value.trim(),storePhone:document.getElementById('setPhone').value.trim(),interestRate:Number(document.getElementById('setRate').value)||10,senderName:document.getElementById('billSender').value.trim(),bt:document.getElementById('billTpl').value};
+  sd(SK.s,s);toast('Pengaturan disimpan ✅','ok');
+}
+function saveApiKey(){
+  var k=document.getElementById('akInp').value.trim();
+  if(!k){toast('Masukkan API Key','err');return}
+  localStorage.setItem(SK.ak,k);
+  localStorage.setItem(SK.akm,document.getElementById('akModel').value);
+  document.getElementById('apiBanner').style.display='none';
+  toast('API Key OpenRouter disimpan ✅ — AI Search & Chatbot aktif!','ok');
+  checkLocalSection();
+}
+function testApiKey(){
+  var k=getAK();
+  if(!k){toast('Masukkan API Key dulu','err');return}
+  localStorage.setItem(SK.akm,document.getElementById('akModel').value);
+  toast('Mengecek API Key...','info');
+  fetch('https://openrouter.ai/api/v1/chat/completions',{
+    method:'POST',
+    headers:{
+      'Content-Type':'application/json',
+      'Authorization':'Bearer '+k,
+      'HTTP-Referer':window.location.href,
+      'X-Title':'Hermes AI Credit System'
+    },
+    body:JSON.stringify({model:getModel(),messages:[{role:'user',content:'Balas: OK'}]})
+  })
+  .then(function(r){return r.json()})
+  .then(function(d){d.error?toast('❌ '+(d.error.message||JSON.stringify(d.error)),'err'):toast('✅ API Key valid! OpenRouter AI siap digunakan.','ok')})
+  .catch(function(e){toast('❌ Gagal konek: '+e.message,'err')});
+}
+function toggleAkVis(){
+  var inp=document.getElementById('akInp');
+  inp.type=inp.type==='password'?'text':'password';
+}
+
+/* ---- EXPORT/IMPORT/RESET ---- */
+function exportData(){
+  var d={customers:gd(SK.c),credits:gd(SK.cr),transactions:gd(SK.tr),settings:gs(),history:gd(SK.hist),exportedAt:new Date().toISOString()};
+  var blob=new Blob([JSON.stringify(d,null,2)],{type:'application/json'});
+  var u=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=u;a.download='hermes-backup-'+tdy()+'.json';document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(u);
+  toast('Backup berhasil 💾','ok');
+}
+function importData(e){
+  var f=e.target.files[0];if(!f)return;
+  var r=new FileReader();
+  r.onload=function(ev){
+    try{
+      var d=JSON.parse(ev.target.result);
+      if(d.customers)sd(SK.c,d.customers);if(d.credits)sd(SK.cr,d.credits);if(d.transactions)sd(SK.tr,d.transactions);
+      if(d.settings)sd(SK.s,JSON.stringify(d.settings));if(d.history)sd(SK.hist,d.history);
+      toast('Data di-import ✅','ok');renderDash();renderCust();renderCr();renderTr();renderBill();loadSettings();
+    }catch(er){toast('File tidak valid!','err')}
+  };r.readAsText(f);e.target.value='';
+}
+function confirmReset(){
+  if(!confirm('⚠️ Hapus SEMUA data?\nTindakan ini tidak bisa dibatalkan!'))return;
+  if(!confirm('Konfirmasi: yakin hapus semua data?'))return;
+  Object.values(SK).forEach(function(k){localStorage.removeItem(k)});
+  toast('Semua data dihapus','warn');setTimeout(function(){location.reload()},1500);
+}
+
+/* ---- PWA: SERVICE WORKER ---- */
+if('serviceWorker' in navigator){
+  window.addEventListener('load',function(){
+    navigator.serviceWorker.register('./sw.js').then(function(){console.log('[SW] registered')}).catch(function(){});
+  });
+}
+
+/* ---- PWA: INSTALL PROMPT — FIX: proper display:flex toggle ---- */
+var deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',function(e){
+  e.preventDefault();
+  deferredPrompt=e;
+  // FIX: explicitly set display:flex since CSS default is display:none
+  var banner=document.getElementById('instBanner');
+  banner.style.display='flex';
+});
+document.getElementById('btnInstall').addEventListener('click',function(){
+  if(!deferredPrompt)return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(function(r){
+    if(r.outcome==='accepted')toast('Hermes AI terinstall! 🎉','ok');
+    deferredPrompt=null;
+    document.getElementById('instBanner').style.display='none';
+  });
+});
+window.addEventListener('appinstalled',function(){
+  document.getElementById('instBanner').style.display='none';
+  toast('App terinstall! Cek home screen HP 📱','ok');
+});
+function dismissInst(){document.getElementById('instBanner').style.display='none'}
+
+/* ---- MODAL ESC + OVERLAY CLOSE ---- */
+document.querySelectorAll('.mo').forEach(function(o){
+  o.addEventListener('click',function(e){if(e.target===this)closeM(this.id)});
+});
+// Struk overlay close
+document.getElementById('skBg').addEventListener('click',function(e){if(e.target===this)closeStruk()});
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'){
+    document.querySelectorAll('.mo.open').forEach(function(m){closeM(m.id)});
+    if(document.getElementById('skBg').classList.contains('open'))closeStruk();
+    if(cbOpen)toggleCbot();
+  }
+});
+
+/* ---- MOBILE SWIPE TO CLOSE MODAL ---- */
+var swipeY=0;
+document.querySelectorAll('.md').forEach(function(m){
+  m.addEventListener('touchstart',function(e){swipeY=e.touches[0].clientY},{passive:true});
+  m.addEventListener('touchend',function(e){if(e.changedTouches[0].clientY-swipeY>80){var o=m.closest('.mo');if(o)closeM(o.id)}});
+});
+
+/* ---- INIT ---- */
+document.addEventListener('DOMContentLoaded',function(){
+  document.getElementById('crStart').value=tdy();
+  renderDash();
+  loadSettings();
+  // Show API banner if no key set
+  if(!getAK()){
+    document.getElementById('apiBanner').style.display='flex';
+  }
+  console.log('%c Hermes AI v2.1 PWA ','background:linear-gradient(135deg,#6C5CE7,#00CEC9);color:#fff;font-size:12px;padding:6px 14px;border-radius:8px');
+});
+</script>
+</body>
+</html>
